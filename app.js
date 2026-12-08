@@ -892,17 +892,8 @@
     };
   }
 
-  const detectInitialGate = () => {
-    try {
-      const p = new URLSearchParams(window.location.search).get('gate');
-      if (p === 'envelope' || p === 'jharokha' || p === 'highart') return p;
-    } catch {}
-    return 'envelope';
-  };
-
   const state = {
     inviteCode: detectInviteCode(),
-    entranceMode: detectInitialGate(),
     isPlaying: true,
     isOpening: false,
     isAwake: false,
@@ -1867,13 +1858,10 @@
         }
       }
 
-      // Stage 2 & 3: Concept-tailored silky 60-120fps choreography -> golden bloom climax -> reveal
+      // Stage 2 & 3: Majestic, weighted 60-120fps GPU 3D split-door swing -> golden bloom climax -> reveal
       const reduced = prefersReducedMotion();
-      const mode = state.entranceMode || 'envelope';
-      const climaxMs = reduced ? 160 : mode === 'envelope' ? 1650 : mode === 'jharokha' ? 1600 : 1550;
-      const revealMs = reduced ? 480 : mode === 'envelope' ? 2750 : mode === 'jharokha' ? 2700 : 2600;
-      climaxTimer = setTimeout(triggerClimax, climaxMs);
-      fallbackTimer = setTimeout(completeDoorReveal, revealMs);
+      climaxTimer = setTimeout(triggerClimax, reduced ? 160 : 1550);
+      fallbackTimer = setTimeout(completeDoorReveal, reduced ? 480 : 2600);
     }
 
     function startLoop() {
@@ -2340,248 +2328,7 @@
     controlsRefs = { wrapper: floatingControls, audioBtn };
     updateControlsUI();
 
-    // 1. Entrance Section (Bespoke Vector Mughal Palace Gates + 3D Split-Door Reveal)
-    const buildMughalDoorSvg = (side) => {
-      const p = `md_${side}`;
-      return svgEl(
-        'svg',
-        {
-          class: 'palace-door-svg',
-          viewBox: '0 0 140 520',
-          preserveAspectRatio: 'xMaxYMid slice',
-          'aria-hidden': 'true'
-        },
-        [
-          svgEl('defs', {}, [
-            svgEl('linearGradient', { id: `${p}_wood`, x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, [
-              svgEl('stop', { offset: '0%', 'stop-color': '#18050a' }),
-              svgEl('stop', { offset: '55%', 'stop-color': '#2b0b13' }),
-              svgEl('stop', { offset: '100%', 'stop-color': '#3a1019' })
-            ]),
-            svgEl('radialGradient', { id: `${p}_glow`, cx: '100%', cy: '48%', r: '88%' }, [
-              svgEl('stop', { offset: '0%', 'stop-color': 'rgba(244, 200, 108, 0.24)' }),
-              svgEl('stop', { offset: '44%', 'stop-color': 'rgba(184, 126, 46, 0.08)' }),
-              svgEl('stop', { offset: '100%', 'stop-color': 'rgba(12, 3, 6, 0)' })
-            ]),
-            svgEl('linearGradient', { id: `${p}_gold`, x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, [
-              svgEl('stop', { offset: '0%', 'stop-color': '#fff6d4' }),
-              svgEl('stop', { offset: '36%', 'stop-color': '#e4bd67' }),
-              svgEl('stop', { offset: '72%', 'stop-color': '#b68332' }),
-              svgEl('stop', { offset: '100%', 'stop-color': '#f4d98d' })
-            ]),
-            svgEl('linearGradient', { id: `${p}_panel`, x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, [
-              svgEl('stop', { offset: '0%', 'stop-color': '#130407' }),
-              svgEl('stop', { offset: '50%', 'stop-color': '#20070d' }),
-              svgEl('stop', { offset: '100%', 'stop-color': '#120306' })
-            ]),
-            svgEl(
-              'pattern',
-              { id: `${p}_jaali`, width: '24', height: '24', patternUnits: 'userSpaceOnUse' },
-              [
-                svgEl('path', {
-                  d: 'M12 2 L15 9 L22 12 L15 15 L12 22 L9 15 L2 12 L9 9 Z',
-                  fill: 'none',
-                  stroke: '#e4bd67',
-                  'stroke-opacity': '0.32',
-                  'stroke-width': '0.7'
-                }),
-                svgEl('path', {
-                  d: 'M0 0 L24 24 M24 0 L0 24',
-                  fill: 'none',
-                  stroke: '#e4bd67',
-                  'stroke-opacity': '0.09',
-                  'stroke-width': '0.45'
-                }),
-                svgEl('circle', {
-                  cx: '12',
-                  cy: '12',
-                  r: '1.8',
-                  fill: '#f5dfa2',
-                  'fill-opacity': '0.35'
-                })
-              ]
-            )
-          ]),
-          // Base carved royal velvet-mahogany slab + warm inner seam glow
-          svgEl('rect', { x: '0', y: '0', width: '140', height: '520', fill: `url(#${p}_wood)` }),
-          svgEl('rect', { x: '0', y: '0', width: '140', height: '520', fill: `url(#${p}_glow)` }),
-          // Carved vertical outer & inner stiles
-          svgEl('rect', { x: '0', y: '0', width: '11', height: '520', fill: 'rgba(8, 2, 4, 0.44)' }),
-          svgEl('rect', { x: '128', y: '0', width: '12', height: '520', fill: 'rgba(10, 3, 5, 0.34)' }),
-          // Outer gilded double frame
-          svgEl('rect', {
-            x: '8',
-            y: '14',
-            width: '126',
-            height: '492',
-            rx: '2',
-            fill: 'none',
-            stroke: `url(#${p}_gold)`,
-            'stroke-width': '1.1',
-            'stroke-opacity': '0.68'
-          }),
-          svgEl('rect', {
-            x: '12',
-            y: '18',
-            width: '118',
-            height: '484',
-            fill: 'none',
-            stroke: '#e4ce9e',
-            'stroke-width': '0.5',
-            'stroke-opacity': '0.3'
-          }),
-          // Grand half-Mehrab Mughal archway sweeping cleanly to the center seam (x=140)
-          svgEl('path', {
-            d: 'M18 118 C18 96, 36 88, 56 84 C78 80, 96 68, 114 62 C126 58, 134 54, 140 50',
-            fill: 'none',
-            stroke: `url(#${p}_gold)`,
-            'stroke-width': '1.45',
-            'stroke-opacity': '0.82'
-          }),
-          svgEl('path', {
-            d: 'M23 120 C23 101, 40 93, 59 89 C80 85, 98 74, 116 68 C127 64, 134 60, 140 56',
-            fill: 'none',
-            stroke: '#f5dfa2',
-            'stroke-width': '0.65',
-            'stroke-opacity': '0.45',
-            'stroke-dasharray': '2.5 2.5'
-          }),
-          // Upper Recessed Mughal Cusped Arch Jaali Panel (100% uncropped inside phone frame)
-          svgEl('path', {
-            d: 'M20 248 L20 144 C20 124, 38 116, 50 110 C60 104, 65 96, 71 92 C77 96, 82 104, 92 110 C104 116, 122 124, 122 144 L122 248 Z',
-            fill: `url(#${p}_panel)`,
-            stroke: `url(#${p}_gold)`,
-            'stroke-width': '1.25'
-          }),
-          svgEl('path', {
-            d: 'M25 242 L25 147 C25 130, 41 122, 52 116 C61 111, 66 104, 71 100 C76 104, 81 111, 90 116 C101 122, 117 130, 117 147 L117 242 Z',
-            fill: `url(#${p}_jaali)`,
-            stroke: '#e4bd67',
-            'stroke-width': '0.6',
-            'stroke-opacity': '0.5'
-          }),
-          // Centered Golden Star Rosette inside upper arch panel (completely visible!)
-          svgEl('circle', {
-            cx: '71',
-            cy: '176',
-            r: '19',
-            fill: 'rgba(18, 4, 8, 0.86)',
-            stroke: `url(#${p}_gold)`,
-            'stroke-width': '1.05'
-          }),
-          svgEl('polygon', {
-            points: '71,161 75.5,171.5 86,176 75.5,180.5 71,191 66.5,180.5 56,176 66.5,171.5',
-            fill: 'rgba(244, 212, 132, 0.22)',
-            stroke: '#fce9b6',
-            'stroke-width': '0.85'
-          }),
-          svgEl('circle', { cx: '71', cy: '176', r: '2.8', fill: '#fff4cf' }),
-          // Horizontal Carved Center Rail with Filigree Diamonds
-          svgEl('line', {
-            x1: '18',
-            y1: '260',
-            x2: '126',
-            y2: '260',
-            stroke: `url(#${p}_gold)`,
-            'stroke-width': '0.85',
-            'stroke-opacity': '0.62'
-          }),
-          svgEl('line', {
-            x1: '18',
-            y1: '276',
-            x2: '126',
-            y2: '276',
-            stroke: `url(#${p}_gold)`,
-            'stroke-width': '0.85',
-            'stroke-opacity': '0.62'
-          }),
-          ...[32, 52, 72, 92, 112].map((rx) =>
-            svgEl('polygon', {
-              points: `${rx},264 ${rx + 3.5},268 ${rx},272 ${rx - 3.5},268`,
-              fill: '#f2d286',
-              'fill-opacity': '0.78'
-            })
-          ),
-          // Lower Recessed Royal Cartouche Panel
-          svgEl('rect', {
-            x: '20',
-            y: '290',
-            width: '102',
-            height: '164',
-            rx: '4',
-            fill: `url(#${p}_panel)`,
-            stroke: `url(#${p}_gold)`,
-            'stroke-width': '1.2'
-          }),
-          svgEl('rect', {
-            x: '26',
-            y: '296',
-            width: '90',
-            height: '152',
-            rx: '2',
-            fill: `url(#${p}_jaali)`,
-            stroke: '#e4bd67',
-            'stroke-width': '0.55',
-            'stroke-opacity': '0.46'
-          }),
-          // Inner diamond cartouche in lower panel
-          svgEl('polygon', {
-            points: '71,316 106,372 71,428 36,372',
-            fill: 'rgba(18, 4, 8, 0.74)',
-            stroke: `url(#${p}_gold)`,
-            'stroke-width': '1'
-          }),
-          svgEl('polygon', {
-            points: '71,326 98,372 71,418 44,372',
-            fill: 'none',
-            stroke: '#f5dfa2',
-            'stroke-width': '0.5',
-            'stroke-opacity': '0.52'
-          }),
-          svgEl('polygon', {
-            points: '71,361 78,372 71,383 64,372',
-            fill: `url(#${p}_gold)`,
-            'fill-opacity': '0.82'
-          }),
-          // Sculpted Brass Door Knocker (Kunda) positioned cleanly near inner stile
-          svgEl('circle', {
-            cx: '106',
-            cy: '314',
-            r: '8.5',
-            fill: '#1e070c',
-            stroke: `url(#${p}_gold)`,
-            'stroke-width': '1.2'
-          }),
-          svgEl('circle', { cx: '106', cy: '314', r: '3.2', fill: `url(#${p}_gold)` }),
-          svgEl('circle', {
-            cx: '106',
-            cy: '326',
-            r: '9.5',
-            fill: 'none',
-            stroke: `url(#${p}_gold)`,
-            'stroke-width': '2.2'
-          }),
-          // Brass Rivets along inner meeting stile
-          ...[74, 152, 232, 336, 424].map((ry) =>
-            svgEl('circle', {
-              cx: '132',
-              cy: String(ry),
-              r: '2',
-              fill: '#f5dfa2',
-              'fill-opacity': '0.82'
-            })
-          )
-        ]
-      );
-    };
-
-    const buildDoorLeaf = (side) =>
-      el('div', { className: `palace-door-leaf ${side}` }, [
-        buildMughalDoorSvg(side),
-        el('span', { className: 'palace-door-edge', 'aria-hidden': 'true' }),
-        el('span', { className: 'palace-door-shade', 'aria-hidden': 'true' })
-      ]);
-
+    // 1. Entrance Section (Bespoke High-Art Illustrated Palace Doors + 3D Split-Door Reveal)
     const buildHighArtLeaf = (side) =>
       el('div', { className: `palace-door-leaf ${side} highart-leaf` }, [
         el('img', {
@@ -2589,7 +2336,7 @@
           src: ASSETS.highArtDoors,
           alt: '',
           loading: 'eager',
-          decoding: 'async',
+          decoding: 'sync',
           fetchpriority: 'high',
           draggable: 'false'
         }),
@@ -2597,138 +2344,11 @@
         el('span', { className: 'palace-door-shade', 'aria-hidden': 'true' })
       ]);
 
-    const buildJharokhaArchSvg = () =>
-      svgEl(
-        'svg',
-        {
-          className: 'jharokha-arch-svg',
-          viewBox: '0 0 360 720',
-          preserveAspectRatio: 'none',
-          'aria-hidden': 'true'
-        },
-        [
-          svgEl('defs', {}, [
-            svgEl('linearGradient', { id: 'jh_gold', x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, [
-              svgEl('stop', { offset: '0%', 'stop-color': '#fff5cf' }),
-              svgEl('stop', { offset: '45%', 'stop-color': '#e2b85f' }),
-              svgEl('stop', { offset: '100%', 'stop-color': '#9b6b23' })
-            ]),
-            svgEl('linearGradient', { id: 'jh_stone', x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, [
-              svgEl('stop', { offset: '0%', 'stop-color': '#180509' }),
-              svgEl('stop', { offset: '100%', 'stop-color': '#0b0204' })
-            ])
-          ]),
-          // Outer scalloped Mughal Jharokha frame cutout (left pillar, top cusped arch, right pillar)
-          svgEl('path', {
-            d: 'M0 0 H360 V720 H334 V196 C334 148, 304 128, 272 114 C236 98, 206 72, 180 54 C154 72, 124 98, 88 114 C56 128, 26 148, 26 196 V720 H0 Z',
-            fill: 'url(#jh_stone)',
-            'fill-opacity': '0.94'
-          }),
-          // Luminous gilded arch inner trim
-          svgEl('path', {
-            d: 'M26 720 V196 C26 148, 56 128, 88 114 C124 98, 154 72, 180 54 C206 72, 236 98, 272 114 C304 128, 334 148, 334 196 V720',
-            fill: 'none',
-            stroke: 'url(#jh_gold)',
-            'stroke-width': '2.4'
-          }),
-          svgEl('path', {
-            d: 'M18 720 V192 C18 140, 50 119, 84 105 C120 90, 150 64, 180 44 C210 64, 240 90, 276 105 C310 119, 342 140, 342 192 V720',
-            fill: 'none',
-            stroke: '#f5dfa2',
-            'stroke-width': '0.85',
-            'stroke-opacity': '0.48',
-            'stroke-dasharray': '4 4'
-          }),
-          // Crown finial star at apex of Jharokha arch
-          svgEl('polygon', {
-            points: '180,32 184,42 194,46 184,50 180,60 176,50 166,46 176,42',
-            fill: 'url(#jh_gold)'
-          })
-        ]
-      );
-
-    const buildHangingLantern = (side) =>
-      el('div', { className: `jharokha-lantern ${side}`, 'aria-hidden': 'true' }, [
-        el('span', { className: 'lantern-chain' }),
-        el('span', { className: 'lantern-halo' }),
-        svgEl(
-          'svg',
-          { className: 'lantern-svg', viewBox: '0 0 40 68', fill: 'none' },
-          [
-            svgEl('path', {
-              d: 'M20 2 L24 10 H16 Z M12 10 H28 L31 18 H9 Z M11 18 H29 L26 48 H14 Z M14 48 H26 L20 62 Z',
-              fill: 'rgba(26, 7, 11, 0.92)',
-              stroke: '#f0ce7c',
-              'stroke-width': '1.4'
-            }),
-            svgEl('ellipse', {
-              cx: '20',
-              cy: '33',
-              rx: '5.5',
-              ry: '10',
-              fill: '#ffe9a3',
-              'fill-opacity': '0.88'
-            })
-          ]
-        )
-      ]);
-
-    const buildEnvelopeStage = () =>
-      el('div', { className: 'royal-env-backdrop', 'aria-hidden': 'true' }, [
-        el('div', { className: 'royal-env-frame' }, [
-          el('span', { className: 'hf-corner tl' }),
-          el('span', { className: 'hf-corner tr' }),
-          el('span', { className: 'hf-corner bl' }),
-          el('span', { className: 'hf-corner br' })
-        ]),
-        el('div', { className: 'royal-env-stage' }, [
-          el('div', { className: 'royal-env-shadow' }),
-          el('div', { className: 'royal-env-body' }, [
-            el('div', { className: 'royal-env-liner' }),
-            el('div', { className: 'royal-env-card' }, [
-              el('span', { className: 'env-card-border' }),
-              el('span', { className: 'env-card-kicker', textContent: 'ROYAL INVITATION' }),
-              el('span', { className: 'env-card-title', textContent: cfg.hero.doorsBrand }),
-              el('span', { className: 'env-card-sep' }),
-              el('span', { className: 'env-card-date', textContent: cfg.hero.date })
-            ]),
-            el('div', { className: 'royal-env-pocket' }),
-            el('div', { className: 'royal-env-flap-wrap' }, [
-              el('div', { className: 'royal-env-flap' })
-            ])
-          ])
-        ])
-      ]);
-
-    const activeMode = state.entranceMode || 'envelope';
-    let entranceVisualEl = null;
-
-    if (activeMode === 'envelope') {
-      entranceVisualEl = buildEnvelopeStage();
-    } else if (activeMode === 'jharokha') {
-      entranceVisualEl = el('div', { className: 'jharokha-stage', 'aria-hidden': 'true' }, [
-        el('div', { className: 'jharokha-rays' }, [
-          el('span', { className: 'j-ray r1' }),
-          el('span', { className: 'j-ray r2' }),
-          el('span', { className: 'j-ray r3' }),
-          el('span', { className: 'j-ray r4' })
-        ]),
-        el('div', { className: 'palace-doors-3d jharokha-doors', id: 'palaceDoors3D' }, [
-          buildDoorLeaf('left'),
-          buildDoorLeaf('right')
-        ]),
-        el('div', { className: 'jharokha-arch-fg' }, [
-          buildJharokhaArchSvg(),
-          buildHangingLantern('left'),
-          buildHangingLantern('right')
-        ])
-      ]);
-    } else {
-      entranceVisualEl = el('div', { className: 'palace-doors-3d highart-doors', id: 'palaceDoors3D', 'aria-hidden': 'true' }, [
-        buildHighArtLeaf('left'),
-        buildHighArtLeaf('right')
-      ]);
-    }
+    const doors3dEl = el(
+      'div',
+      { className: 'palace-doors-3d highart-doors', id: 'palaceDoors3D', 'aria-hidden': 'true' },
+      [buildHighArtLeaf('left'), buildHighArtLeaf('right')]
+    );
 
     const triggerBtn = el('button', {
       className: 'palace-doors-trigger',
@@ -2766,18 +2386,10 @@
         ]),
         el('div', { className: 'doors-prompt-box' }, [
           el('div', { className: 'doors-prompt-orn' }, [el('span'), el('i'), el('span')]),
-          el('p', {
-            className: 'doors-prompt-line',
-            textContent:
-              activeMode === 'envelope'
-                ? 'Your personal royal invitation awaits inside'
-                : cfg.hero.doorsPromptLine
-          }),
+          el('p', { className: 'doors-prompt-line', textContent: cfg.hero.doorsPromptLine }),
           el('span', { className: 'doors-prompt-cta' }, [
             el('span', { className: 'cta-star', textContent: '✦' }),
-            el('span', {
-              textContent: activeMode === 'envelope' ? 'TAP THE SEAL TO OPEN' : cfg.hero.doorsPromptCta
-            }),
+            el('span', { textContent: cfg.hero.doorsPromptCta }),
             el('span', { className: 'cta-star', textContent: '✦' })
           ])
         ])
@@ -2822,7 +2434,7 @@
     const entranceEl = el(
       'section',
       {
-        className: `entrance mode-${activeMode} ${state.isOpening ? 'opening' : ''} ${state.isAwake ? 'awake' : ''} ${state.doorsOpen ? 'doors-open' : ''} ${state.isRevealed ? 'revealed' : ''}`,
+        className: `entrance ${state.isOpening ? 'opening' : ''} ${state.isAwake ? 'awake' : ''} ${state.doorsOpen ? 'doors-open' : ''} ${state.isRevealed ? 'revealed' : ''}`,
         id: 'entrance'
       },
       [
@@ -2837,7 +2449,7 @@
         }),
         buildHeroLightingLayer(),
         el('div', { className: 'hero-vignette', 'aria-hidden': 'true' }),
-        entranceVisualEl,
+        doors3dEl,
         el('div', { className: 'palace-video-scrim', 'aria-hidden': 'true' }),
         el('div', { className: 'palace-light-wash', 'aria-hidden': 'true' }),
         el('div', { className: 'palace-bloom-flash', 'aria-hidden': 'true' }),
@@ -3834,50 +3446,7 @@
       el('span', { className: 'hint-star', textContent: '✦', 'aria-hidden': 'true' })
     ];
 
-    const switchEntranceConcept = (modeKey) => {
-      state.entranceMode = modeKey;
-      state.isOpening = false;
-      state.isAwake = false;
-      state.doorsOpen = false;
-      state.isRevealed = false;
-      renderCardContent();
-      showRoyalToast(
-        modeKey === 'envelope'
-          ? 'Concept 1 · Royal Wax-Sealed Envelope'
-          : modeKey === 'jharokha'
-          ? 'Concept 2 · Volumetric Mughal Jharokha Gate'
-          : 'Concept 3 · Bespoke High-Art Palace Doors'
-      );
-    };
-
-    const conceptBar = el(
-      'div',
-      { className: 'concept-switcher-bar', role: 'group', 'aria-label': 'Entrance design preview switcher' },
-      [
-        ...[
-          { key: 'envelope', label: '1 · Envelope' },
-          { key: 'jharokha', label: '2 · Jharokha' },
-          { key: 'highart', label: '3 · High-Art' }
-        ].map((item) =>
-          el('button', {
-            type: 'button',
-            className: `concept-pill${activeMode === item.key ? ' active' : ''}`,
-            textContent: item.label,
-            onClick: () => switchEntranceConcept(item.key)
-          })
-        ),
-        el('button', {
-          type: 'button',
-          className: 'concept-pill replay-pill',
-          title: 'Replay current entrance',
-          textContent: '↺',
-          onClick: () => switchEntranceConcept(activeMode)
-        })
-      ]
-    );
-
     const stage = el('div', { className: 'demo-stage', 'data-stage-theme': activeBandTheme }, [
-      conceptBar,
       el('div', { className: 'demo-device' }, [
         el('div', { className: 'demo-screen', id: 'screen', 'data-theme': cfg.primaryTheme }, [
           progressBar,
