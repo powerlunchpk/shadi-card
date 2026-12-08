@@ -1,12 +1,11 @@
-const CACHE_SHELL = 'im-shadi-shell-v14';
-const CACHE_ASSETS = 'im-shadi-assets-v14';
+const CACHE_SHELL = 'im-shadi-shell-v18';
+const CACHE_ASSETS = 'im-shadi-assets-v18';
 const VALID_CACHES = [CACHE_SHELL, CACHE_ASSETS];
 
 const CORE_ASSETS = [
   '/',
   '/styles.css',
   '/app.js',
-  '/assets/palace-doors-poster.webp',
   '/assets/hero-badshahi.webp'
 ];
 

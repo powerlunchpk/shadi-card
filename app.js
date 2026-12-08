@@ -11,8 +11,6 @@
     night: assetUrl('assets/hero-badshahi.webp'),
     nightSoft: assetUrl('assets/haveli-night-soft.webp'),
     duaBg: assetUrl('assets/dua-quran.webp'),
-    doorsPoster: assetUrl('assets/palace-doors-poster.webp'),
-    doorsVideo: assetUrl('assets/palace-doors.mp4'),
     countdownLanterns: assetUrl('assets/countdown-lanterns.svg'),
     hanging: assetUrl('assets/haveli-hanging.webp'),
     divider: assetUrl('assets/haveli-divider.svg'),
@@ -445,7 +443,7 @@
     const heroDate = isSingle
       ? first.heroDate
       : isAll
-      ? '14 · 16 · 17 · JANUARY · 2027'
+      ? `${dayNums.join(' · ')} · JANUARY · 2027`
       : `${dayNums[0]} & ${dayNums[1]} · JANUARY · 2027`;
 
     const heroCity = isSingle
@@ -455,20 +453,20 @@
     const doorSub = isSingle
       ? first.doorSub
       : isAll
-      ? 'WEDDING CELEBRATIONS · 14 – 17 JAN 2027'
+      ? `WEDDING CELEBRATIONS · ${dayNums[0]} – ${dayNums[dayNums.length - 1]} JAN 2027`
       : `${labelList[0].toUpperCase()} & ${labelList[1].toUpperCase()} · ${dayNums[0]} & ${dayNums[1]} JAN 2027`;
 
     const calFooter = isSingle
       ? first.dayFooter
       : isAll
-      ? 'JAN 14, 16 & 17, 2027'
+      ? `JAN ${dayNums[0]}, ${dayNums[1]} & ${dayNums[2]}, 2027`
       : `JAN ${dayNums[0]} & ${dayNums[1]}, 2027`;
 
     const bigDayKicker = isSingle ? 'THE BIG DAY' : 'THE CELEBRATIONS';
     const bigDayDate = isSingle
       ? first.bigDayDate
       : isAll
-      ? '14 – 17 JANUARY 2027'
+      ? `${dayNums[0]} – ${dayNums[dayNums.length - 1]} JANUARY 2027`
       : `${dayNums[0]} & ${dayNums[1]} JANUARY 2027`;
 
     const isWalimaOnly = isSingle && first.key === 'walima';
@@ -1637,9 +1635,9 @@
     ]);
   }
 
-  // Royal Palace Doors Video Playback & Lightweight 2D Courtyard Atmosphere
+  // Royal Palace 3D Split-Door Reveal & Lightweight 2D Courtyard Atmosphere
   let doorController = null;
-  function initPalaceDoors(entranceEl, videoEl, triggerBtn, fxCanvas, initialTheme) {
+  function initPalaceDoors(entranceEl, triggerBtn, fxCanvas, initialTheme) {
     if (doorController) doorController.destroy();
 
     let currentCanvas = fxCanvas;
@@ -1794,9 +1792,6 @@
         clearTimeout(climaxTimer);
         climaxTimer = null;
       }
-      try {
-        videoEl.pause();
-      } catch {}
 
       state.doorsOpen = true;
       state.isAwake = true;
@@ -1862,45 +1857,10 @@
         }
       }
 
-      const CLIMAX_SEC = 1.95;
-      const DOOR_CUTOFF_SEC = 2.85;
-
-      const onTimeUpdate = () => {
-        if (videoEl.currentTime >= CLIMAX_SEC && !climaxTriggered) {
-          triggerClimax();
-        }
-        if (videoEl.currentTime >= DOOR_CUTOFF_SEC) {
-          videoEl.removeEventListener('timeupdate', onTimeUpdate);
-          completeDoorReveal();
-        }
-      };
-
-      const onEnded = () => {
-        videoEl.removeEventListener('timeupdate', onTimeUpdate);
-        completeDoorReveal();
-      };
-
-      videoEl.addEventListener('timeupdate', onTimeUpdate);
-      videoEl.addEventListener('ended', onEnded, { once: true });
-
-      const startPlay = () => {
-        try {
-          if (videoEl.currentTime > 0.25 && !videoEl.ended) videoEl.currentTime = 0;
-        } catch {}
-        const p = videoEl.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(() => {
-            climaxTimer = setTimeout(triggerClimax, 1750);
-            fallbackTimer = setTimeout(completeDoorReveal, 2600);
-          });
-        }
-      };
-
-      startPlay();
-
-      // Safety fallback timers if video stalls or codec fails
-      climaxTimer = setTimeout(triggerClimax, 2050);
-      fallbackTimer = setTimeout(completeDoorReveal, 3600);
+      // Stage 2 & 3: Majestic, weighted 60-120fps GPU 3D split-door swing -> golden bloom climax -> reveal
+      const reduced = prefersReducedMotion();
+      climaxTimer = setTimeout(triggerClimax, reduced ? 160 : 1550);
+      fallbackTimer = setTimeout(completeDoorReveal, reduced ? 480 : 2550);
     }
 
     function startLoop() {
@@ -1916,13 +1876,6 @@
       const dt = Math.min((now - sim.tPrev) / 1000, 0.05) || 0.016;
       sim.tPrev = now;
       sim.tAbs += dt;
-
-      if (state.isOpening && !climaxTriggered && videoEl.currentTime >= 1.95) {
-        triggerClimax();
-      }
-      if (state.isOpening && !revealedTriggered && videoEl.currentTime >= 2.85) {
-        completeDoorReveal();
-      }
 
       // Smooth subtle 3D parallax easing
       sim.curPx += (sim.targetPx - sim.curPx) * Math.min(1, dt * 4.5);
@@ -2336,7 +2289,12 @@
             })
           : null
       ]),
-      el('p', { className: 'demo-hint' }, [el('b', { textContent: 'Inshara & Moazam' }), ' \u00A0·\u00A0 Private Invitation'])
+      el('p', { className: 'demo-hint' }, [
+        el('span', { className: 'hint-star', textContent: '✦', 'aria-hidden': 'true' }),
+        el('b', { textContent: 'Tariq Hameed Family' }),
+        ' \u00A0·\u00A0 Private Invitation',
+        el('span', { className: 'hint-star', textContent: '✦', 'aria-hidden': 'true' })
+      ])
     ]);
 
     root.innerHTML = '';
@@ -2369,19 +2327,252 @@
     controlsRefs = { wrapper: floatingControls, audioBtn };
     updateControlsUI();
 
-    // 1. Entrance Section (Royal Palace Doors Video Clip + Centered INSHARA / WEDS / MOAZAM Reveal)
-    const videoEl = el('video', {
-      className: 'palace-video',
-      id: 'doorVideo',
-      src: ASSETS.doorsVideo,
-      poster: ASSETS.doorsPoster,
-      muted: true,
-      playsinline: true,
-      preload: 'auto',
-      'webkit-playsinline': 'true',
-      'aria-hidden': 'true'
-    });
-    videoEl.muted = true;
+    // 1. Entrance Section (Bespoke Vector Mughal Palace Gates + 3D Split-Door Reveal)
+    const buildMughalDoorSvg = (side) => {
+      const p = `md_${side}`;
+      return svgEl(
+        'svg',
+        {
+          class: 'palace-door-svg',
+          viewBox: '0 0 140 520',
+          preserveAspectRatio: 'xMaxYMid slice',
+          'aria-hidden': 'true'
+        },
+        [
+          svgEl('defs', {}, [
+            svgEl('linearGradient', { id: `${p}_wood`, x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, [
+              svgEl('stop', { offset: '0%', 'stop-color': '#18050a' }),
+              svgEl('stop', { offset: '55%', 'stop-color': '#2b0b13' }),
+              svgEl('stop', { offset: '100%', 'stop-color': '#3a1019' })
+            ]),
+            svgEl('radialGradient', { id: `${p}_glow`, cx: '100%', cy: '48%', r: '88%' }, [
+              svgEl('stop', { offset: '0%', 'stop-color': 'rgba(244, 200, 108, 0.24)' }),
+              svgEl('stop', { offset: '44%', 'stop-color': 'rgba(184, 126, 46, 0.08)' }),
+              svgEl('stop', { offset: '100%', 'stop-color': 'rgba(12, 3, 6, 0)' })
+            ]),
+            svgEl('linearGradient', { id: `${p}_gold`, x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, [
+              svgEl('stop', { offset: '0%', 'stop-color': '#fff6d4' }),
+              svgEl('stop', { offset: '36%', 'stop-color': '#e4bd67' }),
+              svgEl('stop', { offset: '72%', 'stop-color': '#b68332' }),
+              svgEl('stop', { offset: '100%', 'stop-color': '#f4d98d' })
+            ]),
+            svgEl('linearGradient', { id: `${p}_panel`, x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, [
+              svgEl('stop', { offset: '0%', 'stop-color': '#130407' }),
+              svgEl('stop', { offset: '50%', 'stop-color': '#20070d' }),
+              svgEl('stop', { offset: '100%', 'stop-color': '#120306' })
+            ]),
+            svgEl(
+              'pattern',
+              { id: `${p}_jaali`, width: '24', height: '24', patternUnits: 'userSpaceOnUse' },
+              [
+                svgEl('path', {
+                  d: 'M12 2 L15 9 L22 12 L15 15 L12 22 L9 15 L2 12 L9 9 Z',
+                  fill: 'none',
+                  stroke: '#e4bd67',
+                  'stroke-opacity': '0.32',
+                  'stroke-width': '0.7'
+                }),
+                svgEl('path', {
+                  d: 'M0 0 L24 24 M24 0 L0 24',
+                  fill: 'none',
+                  stroke: '#e4bd67',
+                  'stroke-opacity': '0.09',
+                  'stroke-width': '0.45'
+                }),
+                svgEl('circle', {
+                  cx: '12',
+                  cy: '12',
+                  r: '1.8',
+                  fill: '#f5dfa2',
+                  'fill-opacity': '0.35'
+                })
+              ]
+            )
+          ]),
+          // Base carved royal velvet-mahogany slab + warm inner seam glow
+          svgEl('rect', { x: '0', y: '0', width: '140', height: '520', fill: `url(#${p}_wood)` }),
+          svgEl('rect', { x: '0', y: '0', width: '140', height: '520', fill: `url(#${p}_glow)` }),
+          // Carved vertical outer & inner stiles
+          svgEl('rect', { x: '0', y: '0', width: '11', height: '520', fill: 'rgba(8, 2, 4, 0.44)' }),
+          svgEl('rect', { x: '128', y: '0', width: '12', height: '520', fill: 'rgba(10, 3, 5, 0.34)' }),
+          // Outer gilded double frame
+          svgEl('rect', {
+            x: '8',
+            y: '14',
+            width: '126',
+            height: '492',
+            rx: '2',
+            fill: 'none',
+            stroke: `url(#${p}_gold)`,
+            'stroke-width': '1.1',
+            'stroke-opacity': '0.68'
+          }),
+          svgEl('rect', {
+            x: '12',
+            y: '18',
+            width: '118',
+            height: '484',
+            fill: 'none',
+            stroke: '#e4ce9e',
+            'stroke-width': '0.5',
+            'stroke-opacity': '0.3'
+          }),
+          // Grand half-Mehrab Mughal archway sweeping cleanly to the center seam (x=140)
+          svgEl('path', {
+            d: 'M18 118 C18 96, 36 88, 56 84 C78 80, 96 68, 114 62 C126 58, 134 54, 140 50',
+            fill: 'none',
+            stroke: `url(#${p}_gold)`,
+            'stroke-width': '1.45',
+            'stroke-opacity': '0.82'
+          }),
+          svgEl('path', {
+            d: 'M23 120 C23 101, 40 93, 59 89 C80 85, 98 74, 116 68 C127 64, 134 60, 140 56',
+            fill: 'none',
+            stroke: '#f5dfa2',
+            'stroke-width': '0.65',
+            'stroke-opacity': '0.45',
+            'stroke-dasharray': '2.5 2.5'
+          }),
+          // Upper Recessed Mughal Cusped Arch Jaali Panel (100% uncropped inside phone frame)
+          svgEl('path', {
+            d: 'M20 248 L20 144 C20 124, 38 116, 50 110 C60 104, 65 96, 71 92 C77 96, 82 104, 92 110 C104 116, 122 124, 122 144 L122 248 Z',
+            fill: `url(#${p}_panel)`,
+            stroke: `url(#${p}_gold)`,
+            'stroke-width': '1.25'
+          }),
+          svgEl('path', {
+            d: 'M25 242 L25 147 C25 130, 41 122, 52 116 C61 111, 66 104, 71 100 C76 104, 81 111, 90 116 C101 122, 117 130, 117 147 L117 242 Z',
+            fill: `url(#${p}_jaali)`,
+            stroke: '#e4bd67',
+            'stroke-width': '0.6',
+            'stroke-opacity': '0.5'
+          }),
+          // Centered Golden Star Rosette inside upper arch panel (completely visible!)
+          svgEl('circle', {
+            cx: '71',
+            cy: '176',
+            r: '19',
+            fill: 'rgba(18, 4, 8, 0.86)',
+            stroke: `url(#${p}_gold)`,
+            'stroke-width': '1.05'
+          }),
+          svgEl('polygon', {
+            points: '71,161 75.5,171.5 86,176 75.5,180.5 71,191 66.5,180.5 56,176 66.5,171.5',
+            fill: 'rgba(244, 212, 132, 0.22)',
+            stroke: '#fce9b6',
+            'stroke-width': '0.85'
+          }),
+          svgEl('circle', { cx: '71', cy: '176', r: '2.8', fill: '#fff4cf' }),
+          // Horizontal Carved Center Rail with Filigree Diamonds
+          svgEl('line', {
+            x1: '18',
+            y1: '260',
+            x2: '126',
+            y2: '260',
+            stroke: `url(#${p}_gold)`,
+            'stroke-width': '0.85',
+            'stroke-opacity': '0.62'
+          }),
+          svgEl('line', {
+            x1: '18',
+            y1: '276',
+            x2: '126',
+            y2: '276',
+            stroke: `url(#${p}_gold)`,
+            'stroke-width': '0.85',
+            'stroke-opacity': '0.62'
+          }),
+          ...[32, 52, 72, 92, 112].map((rx) =>
+            svgEl('polygon', {
+              points: `${rx},264 ${rx + 3.5},268 ${rx},272 ${rx - 3.5},268`,
+              fill: '#f2d286',
+              'fill-opacity': '0.78'
+            })
+          ),
+          // Lower Recessed Royal Cartouche Panel
+          svgEl('rect', {
+            x: '20',
+            y: '290',
+            width: '102',
+            height: '164',
+            rx: '4',
+            fill: `url(#${p}_panel)`,
+            stroke: `url(#${p}_gold)`,
+            'stroke-width': '1.2'
+          }),
+          svgEl('rect', {
+            x: '26',
+            y: '296',
+            width: '90',
+            height: '152',
+            rx: '2',
+            fill: `url(#${p}_jaali)`,
+            stroke: '#e4bd67',
+            'stroke-width': '0.55',
+            'stroke-opacity': '0.46'
+          }),
+          // Inner diamond cartouche in lower panel
+          svgEl('polygon', {
+            points: '71,316 106,372 71,428 36,372',
+            fill: 'rgba(18, 4, 8, 0.74)',
+            stroke: `url(#${p}_gold)`,
+            'stroke-width': '1'
+          }),
+          svgEl('polygon', {
+            points: '71,326 98,372 71,418 44,372',
+            fill: 'none',
+            stroke: '#f5dfa2',
+            'stroke-width': '0.5',
+            'stroke-opacity': '0.52'
+          }),
+          svgEl('polygon', {
+            points: '71,361 78,372 71,383 64,372',
+            fill: `url(#${p}_gold)`,
+            'fill-opacity': '0.82'
+          }),
+          // Sculpted Brass Door Knocker (Kunda) positioned cleanly near inner stile
+          svgEl('circle', {
+            cx: '106',
+            cy: '314',
+            r: '8.5',
+            fill: '#1e070c',
+            stroke: `url(#${p}_gold)`,
+            'stroke-width': '1.2'
+          }),
+          svgEl('circle', { cx: '106', cy: '314', r: '3.2', fill: `url(#${p}_gold)` }),
+          svgEl('circle', {
+            cx: '106',
+            cy: '326',
+            r: '9.5',
+            fill: 'none',
+            stroke: `url(#${p}_gold)`,
+            'stroke-width': '2.2'
+          }),
+          // Brass Rivets along inner meeting stile
+          ...[74, 152, 232, 336, 424].map((ry) =>
+            svgEl('circle', {
+              cx: '132',
+              cy: String(ry),
+              r: '2',
+              fill: '#f5dfa2',
+              'fill-opacity': '0.82'
+            })
+          )
+        ]
+      );
+    };
+
+    const buildDoorLeaf = (side) =>
+      el('div', { className: `palace-door-leaf ${side}` }, [
+        buildMughalDoorSvg(side),
+        el('span', { className: 'palace-door-edge', 'aria-hidden': 'true' }),
+        el('span', { className: 'palace-door-shade', 'aria-hidden': 'true' })
+      ]);
+
+    const doors3dEl = el('div', { className: 'palace-doors-3d', id: 'palaceDoors3D', 'aria-hidden': 'true' }, [
+      buildDoorLeaf('left'),
+      buildDoorLeaf('right')
+    ]);
 
     const triggerBtn = el('button', {
       className: 'palace-doors-trigger',
@@ -2392,7 +2583,6 @@
 
     const palaceStage = el('div', { className: 'palace-stage', id: 'palaceStage' }, [
       el('div', { className: 'doors-seam-glow', 'aria-hidden': 'true' }),
-      el('div', { className: 'doors-knocker-halo', 'aria-hidden': 'true' }),
       el('div', { className: 'doors-overlay-copy', 'aria-hidden': 'true' }, [
         el('div', { className: 'doors-header-block' }, [
           el('div', { className: 'doors-brand-row' }, [
@@ -2409,6 +2599,7 @@
           el('span', { className: 'seal-wave w2' }),
           el('div', { className: 'doors-seal-medallion' }, [
             el('span', { className: 'seal-orbit' }),
+            el('span', { className: 'seal-orbit-inner' }),
             el('span', { className: 'seal-monogram' }, [
               el('span', { className: 'seal-letter', textContent: cfg.hero.seal1 || 'T' }),
               el('span', { className: 'seal-amp', textContent: '&' }),
@@ -2482,12 +2673,18 @@
         }),
         buildHeroLightingLayer(),
         el('div', { className: 'hero-vignette', 'aria-hidden': 'true' }),
-        videoEl,
+        doors3dEl,
         el('div', { className: 'palace-video-scrim', 'aria-hidden': 'true' }),
         el('div', { className: 'palace-light-wash', 'aria-hidden': 'true' }),
         el('div', { className: 'palace-bloom-flash', 'aria-hidden': 'true' }),
         palaceStage,
         fxCanvas,
+        el('div', { className: 'hero-royal-frame', 'aria-hidden': 'true' }, [
+          el('span', { className: 'hf-corner tl' }),
+          el('span', { className: 'hf-corner tr' }),
+          el('span', { className: 'hf-corner bl' }),
+          el('span', { className: 'hf-corner br' })
+        ]),
         el('div', { className: 'hero' }, [
           el('div', { className: 'hero-crest-wrap h-item' }, [buildHeroCrestSvg()]),
           el('div', { className: 'hero-eyebrow-pill h-item' }, [
@@ -2528,14 +2725,20 @@
     const numDays = el('span', { className: 'countdown-ed-num', textContent: initialCD.days });
     const numHours = el('span', { className: 'countdown-ed-num', textContent: pad2(initialCD.hours) });
     const numMinutes = el('span', { className: 'countdown-ed-num', textContent: pad2(initialCD.minutes) });
-    const numSeconds = el('span', { className: 'countdown-ed-num', textContent: pad2(initialCD.seconds) });
+    const numSeconds = el('span', { className: 'countdown-ed-num countdown-sec-num', textContent: pad2(initialCD.seconds) });
+    let secTickToggle = false;
 
     countdownTimer = setInterval(() => {
       const cd = getCountdown(cb.targetDate);
       numDays.textContent = cd.days;
       numHours.textContent = pad2(cd.hours);
       numMinutes.textContent = pad2(cd.minutes);
-      numSeconds.textContent = pad2(cd.seconds);
+      const nextSec = pad2(cd.seconds);
+      if (numSeconds.textContent !== nextSec) {
+        numSeconds.textContent = nextSec;
+        secTickToggle = !secTickToggle;
+        numSeconds.setAttribute('data-tick', secTickToggle ? 'a' : 'b');
+      }
     }, 1000);
 
     const calFxCanvas = el('canvas', { className: 'cal-fx-canvas', 'aria-hidden': 'true' });
@@ -2685,13 +2888,17 @@
     let storyBandWrap = null;
     let momentsBandWrap = null;
     let updateGalleryTheme = null;
+    let syncVenueToKey = null;
+    let stageEl = null;
 
-    const renderEveningCard = (evItem) => {
+    const renderEveningCard = (evItem, fromUserClick = false) => {
       eveningCardWrap.setAttribute('data-fn-theme', evItem.themeKey || evItem.key);
       dearFamilyEl.setAttribute('data-fn-theme', evItem.themeKey || evItem.key);
       if (storyBandWrap) storyBandWrap.setAttribute('data-band-theme', evItem.key);
       if (momentsBandWrap) momentsBandWrap.setAttribute('data-band-theme', evItem.key);
-      if (updateGalleryTheme) updateGalleryTheme(evItem.key);
+      if (stageEl) stageEl.setAttribute('data-stage-theme', evItem.key);
+      if (updateGalleryTheme) updateGalleryTheme(evItem.key, evItem.label);
+      if (fromUserClick && syncVenueToKey) syncVenueToKey(evItem.key);
       if (doorController?.setTheme) doorController.setTheme(evItem.key);
       if (flipController?.setTheme) flipController.setTheme(evItem.key);
 
@@ -2821,22 +3028,29 @@
             'div',
             { className: 'evening-tabs fade-in-up fade-delay-1', role: 'tablist', 'aria-label': 'Invited ceremonies' },
             te.events.map((evItem, idx) =>
-              el('button', {
-                type: 'button',
-                role: 'tab',
-                'data-fn-theme': evItem.key,
-                'aria-selected': String(idx === state.eveningTab),
-                className: `evening-tab-pill${idx === state.eveningTab ? ' active' : ''}`,
-                textContent: evItem.pillLabel,
-                onClick: () => {
-                  state.eveningTab = idx;
-                  Array.from(eveningTabsNode.children).forEach((btn, bi) => {
-                    btn.classList.toggle('active', bi === idx);
-                    btn.setAttribute('aria-selected', String(bi === idx));
-                  });
-                  renderEveningCard(te.events[idx]);
-                }
-              })
+              el(
+                'button',
+                {
+                  type: 'button',
+                  role: 'tab',
+                  'data-fn-theme': evItem.key,
+                  'aria-selected': String(idx === state.eveningTab),
+                  className: `evening-tab-pill${idx === state.eveningTab ? ' active' : ''}`,
+                  onClick: () => {
+                    if (state.eveningTab === idx) return;
+                    state.eveningTab = idx;
+                    Array.from(eveningTabsNode.children).forEach((btn, bi) => {
+                      btn.classList.toggle('active', bi === idx);
+                      btn.setAttribute('aria-selected', String(bi === idx));
+                    });
+                    renderEveningCard(te.events[idx], true);
+                  }
+                },
+                [
+                  el('span', { className: 'tab-theme-dot', 'aria-hidden': 'true' }),
+                  el('span', { textContent: evItem.pillLabel })
+                ]
+              )
             )
           )
         : null;
@@ -2954,22 +3168,41 @@
             'div',
             { className: 'venue-tabs fade-in-up fade-delay-1' },
             vn.venues.map((vItem, idx) =>
-              el('button', {
-                type: 'button',
-                'data-fn-theme': vItem.key,
-                className: `venue-tab-pill${idx === state.venueTab ? ' active' : ''}`,
-                textContent: vItem.tab,
-                onClick: () => {
-                  state.venueTab = idx;
-                  Array.from(venueTabsNode.children).forEach((btn, bi) => {
-                    btn.classList.toggle('active', bi === idx);
-                  });
-                  renderVenueCard(vn.venues[idx]);
-                }
-              })
+              el(
+                'button',
+                {
+                  type: 'button',
+                  'data-fn-theme': vItem.key,
+                  className: `venue-tab-pill${idx === state.venueTab ? ' active' : ''}`,
+                  onClick: () => {
+                    if (state.venueTab === idx) return;
+                    state.venueTab = idx;
+                    Array.from(venueTabsNode.children).forEach((btn, bi) => {
+                      btn.classList.toggle('active', bi === idx);
+                    });
+                    renderVenueCard(vn.venues[idx]);
+                  }
+                },
+                [
+                  el('span', { className: 'tab-theme-dot', 'aria-hidden': 'true' }),
+                  el('span', { textContent: vItem.tab })
+                ]
+              )
             )
           )
         : null;
+
+    syncVenueToKey = (themeKey) => {
+      const matchIdx = vn.venues.findIndex((v) => v.key === themeKey);
+      if (matchIdx === -1 || matchIdx === state.venueTab) return;
+      state.venueTab = matchIdx;
+      if (venueTabsNode) {
+        Array.from(venueTabsNode.children).forEach((btn, bi) => {
+          btn.classList.toggle('active', bi === matchIdx);
+        });
+      }
+      renderVenueCard(vn.venues[matchIdx]);
+    };
 
     const venueEl = el('section', { className: 'venue-section', id: 'sec-venue' }, [
       el('h2', { className: 'section-title fade-in-up', textContent: vn.title }),
@@ -2989,13 +3222,18 @@
     let dragStartX = null;
     let dragStartY = null;
     let isHorizontalDrag = null;
-    const initialGalleryTheme = (te.events[state.eveningTab] || te.events[0]).key;
+    const initialEveningObj = te.events[state.eveningTab] || te.events[0];
+    const initialGalleryTheme = initialEveningObj.key;
     let activePhotos = getGalleryPhotosForTheme(initialGalleryTheme);
     if (state.galleryIndex >= activePhotos.length) state.galleryIndex = 0;
 
     const trackEl = el('div', {
       className: 'gallery-track',
       style: { transform: `translateX(${-state.galleryIndex * 100}%)` }
+    });
+    const galleryThemeBadge = el('span', {
+      className: 'gallery-theme-badge',
+      textContent: `${initialEveningObj.label} · Moments`
     });
     const galleryCounter = el('span', { className: 'gallery-counter' });
     const galleryCaption = el('p', { className: 'gallery-caption' });
@@ -3062,7 +3300,8 @@
     };
 
     renderGallerySlides(activePhotos);
-    updateGalleryTheme = (themeKey) => {
+    updateGalleryTheme = (themeKey, labelText) => {
+      if (labelText) galleryThemeBadge.textContent = `${labelText} · Moments`;
       const nextSet = getGalleryPhotosForTheme(themeKey);
       if (nextSet !== activePhotos) {
         renderGallerySlides(nextSet);
@@ -3150,7 +3389,7 @@
           else if (e.key === 'ArrowRight') setGallerySlide(state.galleryIndex + 1);
         }
       },
-      [trackEl, galleryCounter, prevGalleryBtn, nextGalleryBtn]
+      [trackEl, galleryThemeBadge, galleryCounter, prevGalleryBtn, nextGalleryBtn]
     );
 
     const galleryEl = el('section', { className: 'gallery-section', id: 'sec-gallery' }, [
@@ -3171,28 +3410,37 @@
     // 7. Upgraded Signoff / Closing Dua Sanctuary + Interactive Send Blessings
     const so = cfg.signoff;
     const blessBurstHost = el('div', { className: 'bless-burst-host', 'aria-hidden': 'true' });
+    let blessTaps = 0;
     const blessBtn = el('button', {
       type: 'button',
       className: 'bless-btn',
       onClick: () => {
+        blessTaps += 1;
         blessBtn.classList.add('blessed');
-        blessBtn.textContent = '♥ Blessings Sent with Love ✦';
-        showRoyalToast('Thank you for your heartfelt prayers ✦');
+        blessBtn.textContent =
+          blessTaps === 1
+            ? '♥ Blessings Sent with Love ✦'
+            : `♥ ${blessTaps} Warm Blessings Sent ✦`;
+        showRoyalToast(
+          blessTaps === 1
+            ? 'Thank you for your heartfelt prayers ✦'
+            : 'JazakAllah Khair for your abundant duas ✦'
+        );
         const symbols = ['✦', '♥', '✧', '♥', '✦', '✧', '♥'];
         symbols.forEach((sym, idx) => {
           const spark = el('span', {
             className: 'bless-float',
             textContent: sym,
             style: {
-              left: `${16 + idx * 11 + (Math.random() - 0.5) * 6}%`,
-              animationDelay: `${idx * 70}ms`
+              left: `${14 + idx * 12 + (Math.random() - 0.5) * 6}%`,
+              animationDelay: `${idx * 65}ms`
             }
           });
           blessBurstHost.appendChild(spark);
           setTimeout(() => spark.remove(), 1450);
         });
       }
-    }, ['♥  Send Blessings to Inshara & Moazam']);
+    }, ['♥  Send Warm Blessings ✦']);
 
     const signoffEl = el('section', { className: 'signoff-section' }, [
       el('img', { className: 'signoff-bg', src: ASSETS.duaBg, alt: '', 'aria-hidden': 'true', loading: 'lazy', decoding: 'async' }),
@@ -3307,59 +3555,122 @@
     const progressFill = el('span', { className: 'journey-progress-fill' });
     const progressBar = el('div', { className: 'journey-progress-bar', 'aria-hidden': 'true' }, [progressFill]);
 
+    const buildDockIcon = (type) => {
+      const attrs = {
+        class: 'dock-icon',
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': 2,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        'aria-hidden': 'true'
+      };
+      if (type === 'dates') {
+        return svgEl('svg', attrs, [
+          svgEl('rect', { x: 3, y: 4, width: 18, height: 18, rx: 2 }),
+          svgEl('line', { x1: 16, y1: 2, x2: 16, y2: 6 }),
+          svgEl('line', { x1: 8, y1: 2, x2: 8, y2: 6 }),
+          svgEl('line', { x1: 3, y1: 10, x2: 21, y2: 10 })
+        ]);
+      }
+      if (type === 'events') {
+        return svgEl('svg', attrs, [
+          svgEl('polygon', { points: '12 2 14.8 9.2 22 12 14.8 14.8 12 22 9.2 14.8 2 12 9.2 9.2 12 2' })
+        ]);
+      }
+      if (type === 'gallery') {
+        return svgEl('svg', attrs, [
+          svgEl('rect', { x: 3, y: 5, width: 18, height: 14, rx: 2 }),
+          svgEl('circle', { cx: 9, cy: 10, r: 1.5 }),
+          svgEl('path', { d: 'M21 16l-5-5-4 4-2-2-5 5' })
+        ]);
+      }
+      return svgEl('svg', attrs, [
+        svgEl('path', { d: 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z' }),
+        svgEl('circle', { cx: 12, cy: 10, r: 3 })
+      ]);
+    };
+
     const dockItems = [
-      { id: 'sec-dates', label: 'Dates' },
-      { id: 'sec-evenings', label: te.events.length > 1 ? 'Events' : 'Evening' },
-      { id: 'sec-gallery', label: 'Moments' },
-      { id: 'sec-venue', label: 'Venue' }
+      { id: 'sec-dates', label: 'Dates', icon: 'dates' },
+      { id: 'sec-evenings', label: te.events.length > 1 ? 'Events' : 'Evening', icon: 'events' },
+      { id: 'sec-gallery', label: 'Moments', icon: 'gallery' },
+      { id: 'sec-venue', label: 'Venue', icon: 'venue' }
     ];
 
     const dockBtns = dockItems.map((item) =>
-      el('button', {
-        type: 'button',
-        className: 'journey-dock-btn',
-        'data-target': item.id,
-        textContent: item.label,
-        onClick: () => {
-          const target = document.getElementById(item.id);
-          if (target && viewportEl) {
-            viewportEl.scrollTo({ top: target.offsetTop - 6, behavior: 'smooth' });
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'journey-dock-btn',
+          'data-target': item.id,
+          onClick: () => {
+            const target = document.getElementById(item.id);
+            if (target && viewportEl) {
+              viewportEl.scrollTo({ top: target.offsetTop - 6, behavior: 'smooth' });
+            }
           }
-        }
-      })
+        },
+        [buildDockIcon(item.icon), el('span', { textContent: item.label })]
+      )
     );
     const journeyDock = el('nav', { className: 'journey-dock', 'aria-label': 'Invitation sections' }, dockBtns);
     toastEl = el('div', { className: 'royal-toast', role: 'status', 'aria-live': 'polite' });
 
+    let scrollRafPending = false;
+    let lastDockVisible = false;
+    let lastBarVisible = false;
+    let lastActiveDockId = '';
+
     viewportEl.addEventListener(
       'scroll',
       () => {
-        const st = viewportEl.scrollTop;
-        const maxScroll = Math.max(1, viewportEl.scrollHeight - viewportEl.clientHeight);
-        const pct = Math.min(100, Math.max(0, (st / maxScroll) * 100));
-        progressFill.style.width = `${pct.toFixed(1)}%`;
-        const showDock = state.isRevealed && st > 240;
-        journeyDock.classList.toggle('visible', showDock);
-        progressBar.classList.toggle('visible', state.isRevealed && st > 40);
+        if (scrollRafPending) return;
+        scrollRafPending = true;
+        requestAnimationFrame(() => {
+          scrollRafPending = false;
+          const st = viewportEl.scrollTop;
+          const maxScroll = Math.max(1, viewportEl.scrollHeight - viewportEl.clientHeight);
+          const ratio = Math.min(1, Math.max(0, st / maxScroll));
+          progressFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
 
-        let activeId = dockItems[0].id;
-        for (let i = 0; i < dockItems.length; i++) {
-          const sec = document.getElementById(dockItems[i].id);
-          if (sec && st + viewportEl.clientHeight * 0.35 >= sec.offsetTop) {
-            activeId = dockItems[i].id;
+          const showDock = state.isRevealed && st > 240;
+          if (showDock !== lastDockVisible) {
+            lastDockVisible = showDock;
+            journeyDock.classList.toggle('visible', showDock);
           }
-        }
-        dockBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-target') === activeId));
+          const showBar = state.isRevealed && st > 40;
+          if (showBar !== lastBarVisible) {
+            lastBarVisible = showBar;
+            progressBar.classList.toggle('visible', showBar);
+          }
+
+          let activeId = dockItems[0].id;
+          for (let i = 0; i < dockItems.length; i++) {
+            const sec = document.getElementById(dockItems[i].id);
+            if (sec && st + viewportEl.clientHeight * 0.35 >= sec.offsetTop) {
+              activeId = dockItems[i].id;
+            }
+          }
+          if (activeId !== lastActiveDockId) {
+            lastActiveDockId = activeId;
+            dockBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-target') === activeId));
+          }
+        });
       },
       { passive: true }
     );
 
     const hintChildren = [
-      el('b', { textContent: 'Inshara & Moazam' }),
-      ` \u00A0·\u00A0 ${cfg.hintLabel}`
+      el('span', { className: 'hint-star', textContent: '✦', 'aria-hidden': 'true' }),
+      el('b', { textContent: 'Tariq Hameed Family' }),
+      ` \u00A0·\u00A0 ${cfg.hintLabel}`,
+      el('span', { className: 'hint-star', textContent: '✦', 'aria-hidden': 'true' })
     ];
 
-    const stage = el('div', { className: 'demo-stage' }, [
+    const stage = el('div', { className: 'demo-stage', 'data-stage-theme': activeBandTheme }, [
       el('div', { className: 'demo-device' }, [
         el('div', { className: 'demo-screen', id: 'screen', 'data-theme': cfg.primaryTheme }, [
           progressBar,
@@ -3381,6 +3692,7 @@
       ]),
       el('p', { className: 'demo-hint' }, hintChildren)
     ]);
+    stageEl = stage;
 
     root.innerHTML = '';
     root.appendChild(stage);
@@ -3388,7 +3700,7 @@
     attachSoftTilt(calStage.querySelector('.royal-cal-stand'), 3.2);
     attachSoftTilt(eveningCardWrap, 2.6);
 
-    initPalaceDoors(entranceEl, videoEl, triggerBtn, fxCanvas, cfg.primaryTheme);
+    initPalaceDoors(entranceEl, triggerBtn, fxCanvas, cfg.primaryTheme);
     initRoyalFlipCalendar(
       calendarCountdownEl,
       calUpperStage,
@@ -3411,25 +3723,14 @@
     // 1. Prioritize the courtyard background right behind the doors
     prefetchImage(ASSETS.night, true);
 
-    // 2. Warm up audio quietly once the doors video buffers (or after 650ms) so music starts seamlessly on open
-    const warmAudio = () => {
+    // 2. Warm up audio quietly right after first paint so music starts seamlessly on open
+    setTimeout(() => {
       if (audioEl && audioEl.preload === 'none') {
         audioEl.preload = 'auto';
       }
-    };
-    const videoEl = document.getElementById('doorVideo');
-    if (videoEl) {
-      if (videoEl.readyState >= 3) {
-        warmAudio();
-      } else {
-        videoEl.addEventListener('canplay', warmAudio, { once: true });
-        setTimeout(warmAudio, 700);
-      }
-    } else {
-      setTimeout(warmAudio, 500);
-    }
+    }, 350);
 
-    // 4. Prefetch below-the-fold images gently during idle time
+    // 3. Prefetch below-the-fold images gently during idle time
     setTimeout(runIdleDeferredPrefetch, 1100);
   }
 
