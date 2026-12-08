@@ -2597,10 +2597,21 @@
       el('div', { className: 'royal-cal-stand' }, [calDeck])
     ]);
 
+    const coupleParts = String(sd.bigDayCouple || '')
+      .split('·')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
     const bigDayReveal = el('div', { className: 'big-day-reveal' }, [
       el('span', { className: 'big-day-kicker', textContent: sd.bigDayKicker }),
       el('h3', { className: 'big-day-date', textContent: sd.bigDayDate }),
-      el('p', { className: 'big-day-couple', textContent: sd.bigDayCouple })
+      coupleParts.length > 1
+        ? el('div', { className: 'big-day-couple-stack' }, [
+            el('span', { className: 'big-day-pair', textContent: coupleParts[0] }),
+            el('span', { className: 'big-day-diamond', textContent: '✦', 'aria-hidden': 'true' }),
+            el('span', { className: 'big-day-pair', textContent: coupleParts[1] })
+          ])
+        : el('p', { className: 'big-day-couple', textContent: sd.bigDayCouple })
     ]);
 
     const calUpperStage = el('div', { className: 'cal-upper-stage' }, [
@@ -2631,14 +2642,44 @@
         el('i'),
         el('span')
       ]),
-      el('p', { className: 'countdown-eyebrow fade-in-up fade-delay-1', textContent: cb.eyebrow }),
-      el('h2', { className: 'countdown-script-title fade-in-up fade-delay-2', textContent: cb.title }),
-      el('p', { className: 'countdown-until fade-in-up fade-delay-2', textContent: cb.until }),
-      el('div', { className: 'countdown-editorial-row fade-in-up fade-delay-3' }, [
-        el('div', { className: 'countdown-ed-col' }, [numDays, el('span', { className: 'countdown-ed-lbl', textContent: cb.days })]),
-        el('div', { className: 'countdown-ed-col' }, [numHours, el('span', { className: 'countdown-ed-lbl', textContent: cb.hours })]),
-        el('div', { className: 'countdown-ed-col' }, [numMinutes, el('span', { className: 'countdown-ed-lbl', textContent: cb.minutes })]),
-        el('div', { className: 'countdown-ed-col' }, [numSeconds, el('span', { className: 'countdown-ed-lbl', textContent: cb.seconds })])
+      el('div', { className: 'countdown-couture-wrap fade-in-up fade-delay-1' }, [
+        el('div', { className: 'countdown-couture-card' }, [
+          el('span', { className: 'ec-corner tl', 'aria-hidden': 'true' }),
+          el('span', { className: 'ec-corner tr', 'aria-hidden': 'true' }),
+          el('span', { className: 'ec-corner bl', 'aria-hidden': 'true' }),
+          el('span', { className: 'ec-corner br', 'aria-hidden': 'true' }),
+          el('p', {
+            className: 'countdown-eyebrow',
+            textContent: isUr ? 'لاہور میں، آپ کی محبت کے سنگ' : 'LAHORE · WITH YOU AT THE HEART OF IT'
+          }),
+          el('h2', {
+            className: 'countdown-script-title',
+            textContent: isUr ? 'لمحوں کا انتظار' : 'Counting Down'
+          }),
+          el('span', { className: 'countdown-until-pill', textContent: cb.until }),
+          el('div', { className: 'countdown-editorial-row' }, [
+            el('div', { className: 'countdown-ed-col' }, [
+              el('span', { className: 'cd-pip', 'aria-hidden': 'true' }),
+              numDays,
+              el('span', { className: 'countdown-ed-lbl', textContent: isUr ? 'دن' : 'DAYS' })
+            ]),
+            el('div', { className: 'countdown-ed-col' }, [
+              el('span', { className: 'cd-pip', 'aria-hidden': 'true' }),
+              numHours,
+              el('span', { className: 'countdown-ed-lbl', textContent: isUr ? 'گھنٹے' : 'HRS' })
+            ]),
+            el('div', { className: 'countdown-ed-col' }, [
+              el('span', { className: 'cd-pip', 'aria-hidden': 'true' }),
+              numMinutes,
+              el('span', { className: 'countdown-ed-lbl', textContent: isUr ? 'منٹ' : 'MINS' })
+            ]),
+            el('div', { className: 'countdown-ed-col is-live' }, [
+              el('span', { className: 'cd-pip', 'aria-hidden': 'true' }),
+              numSeconds,
+              el('span', { className: 'countdown-ed-lbl', textContent: isUr ? 'سیکنڈ' : 'SECS' })
+            ])
+          ])
+        ])
       ])
     ]);
 

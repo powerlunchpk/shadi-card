@@ -1,5 +1,5 @@
-const CACHE_SHELL = 'im-shadi-shell-v25';
-const CACHE_ASSETS = 'im-shadi-assets-v25';
+const CACHE_SHELL = 'im-shadi-shell-v26';
+const CACHE_ASSETS = 'im-shadi-assets-v26';
 const VALID_CACHES = [CACHE_SHELL, CACHE_ASSETS];
 
 const CORE_ASSETS = [
