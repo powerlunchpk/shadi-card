@@ -36,8 +36,8 @@
     },
     {
       src: assetUrl('assets/mehndi-moment-3.webp'),
-      alt: 'Inshara and Moazam illustrated in traditional Mehndi attire',
-      caption: 'Inshara & Moazam in festive Mehndi hues',
+      alt: 'Khizer and Mishal illustrated in festive celebration attire',
+      caption: 'Festive celebrations of Khizer & Mishal',
       pos: 'center 18%'
     }
   ];
@@ -892,8 +892,54 @@
     };
   }
 
+  const detectGuestName = () => {
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const raw = (qs.get('to') || qs.get('guest') || '').trim();
+      if (!raw) return '';
+      return raw.replace(/\s+/g, ' ').slice(0, 60);
+    } catch {
+      return '';
+    }
+  };
+
+  const triggerHaptic = (pattern = 14) => {
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(pattern);
+      }
+    } catch {}
+  };
+
+  let chimeCtx = null;
+  function playRoyalDoorChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!chimeCtx) chimeCtx = new AudioCtx();
+      if (chimeCtx.state === 'suspended') chimeCtx.resume().catch(() => {});
+      const now = chimeCtx.currentTime;
+      const notes = [293.66, 440.0, 587.33, 739.99, 880.0];
+      notes.forEach((freq, i) => {
+        const osc = chimeCtx.createOscillator();
+        const gain = chimeCtx.createGain();
+        osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.085);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.085);
+        gain.gain.exponentialRampToValueAtTime(0.032 / (1 + i * 0.25), now + i * 0.085 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.085 + 1.35);
+        osc.connect(gain);
+        gain.connect(chimeCtx.destination);
+        osc.start(now + i * 0.085);
+        osc.stop(now + i * 0.085 + 1.4);
+      });
+    } catch {}
+  }
+
   const state = {
     inviteCode: detectInviteCode(),
+    guestName: detectGuestName(),
+    lang: 'en',
     isPlaying: true,
     isOpening: false,
     isAwake: false,
@@ -1802,6 +1848,8 @@
       state.isOpening = true;
       entranceEl.classList.add('opening');
       triggerBtn.disabled = true;
+      triggerHaptic([16, 40, 22]);
+      playRoyalDoorChime();
       unlockAudioOnTap();
 
       const rect = entranceEl.getBoundingClientRect();
@@ -2279,7 +2327,8 @@
     if (!root) return;
 
     const cfg = getEventConfig(state.inviteCode);
-    document.documentElement.lang = 'en';
+    const isUr = state.lang === 'ur';
+    document.documentElement.lang = isUr ? 'ur' : 'en';
 
     if (!cfg) {
       renderPrivateGate(root);
@@ -2291,12 +2340,33 @@
       countdownTimer = null;
     }
 
-    // Floating audio control
+    // Floating audio + EN/اردو language controls
+    const langBtn = el(
+      'button',
+      {
+        type: 'button',
+        className: `lang-btn${isUr ? ' lang-ur' : ''}`,
+        'aria-label': isUr ? 'Switch to English' : 'Switch to Urdu',
+        onClick: () => {
+          triggerHaptic(10);
+          state.lang = state.lang === 'ur' ? 'en' : 'ur';
+          const savedScroll = viewportEl ? viewportEl.scrollTop : 0;
+          renderCardContent();
+          if (viewportEl && savedScroll > 0) viewportEl.scrollTop = savedScroll;
+          showRoyalToast(state.lang === 'ur' ? 'اردو میں دعوت نامہ ✦' : 'Switched to English ✦');
+        }
+      },
+      [el('span', { className: 'lang-text', textContent: isUr ? 'EN' : 'اردو' })]
+    );
+
     const audioBtn = el('button', {
       type: 'button',
-      onClick: toggleAudio
+      onClick: () => {
+        triggerHaptic(10);
+        toggleAudio();
+      }
     });
-    const floatingControls = el('div', { className: 'floating-controls' }, [audioBtn]);
+    const floatingControls = el('div', { className: 'floating-controls' }, [langBtn, audioBtn]);
     controlsRefs = { wrapper: floatingControls, audioBtn };
     updateControlsUI();
 
@@ -2340,7 +2410,13 @@
             el('span', { className: 'doors-brand-star', textContent: '✦' }),
             el('span', { className: 'doors-brand-line right' })
           ]),
-          el('span', { className: 'doors-brand-sub', textContent: cfg.hero.doorsBrandSub })
+          el('span', { className: 'doors-brand-sub', textContent: cfg.hero.doorsBrandSub }),
+          state.guestName
+            ? el('div', { className: 'vip-guest-ribbon' }, [
+                el('span', { className: 'vip-kicker', textContent: isUr ? 'خصوصی دعوت برائے' : 'SPECIALLY PREPARED FOR' }),
+                el('span', { className: 'vip-name', textContent: state.guestName })
+              ])
+            : null
         ]),
         el('div', { className: 'doors-seal-wrap' }, [
           el('span', { className: 'seal-wave w1' }),
@@ -2529,8 +2605,14 @@
 
     const calUpperStage = el('div', { className: 'cal-upper-stage' }, [
       calFxCanvas,
-      el('p', { className: 'save-date-eyebrow fade-in-up', textContent: '✦ MARK YOUR CALENDAR ✦' }),
-      el('h2', { className: 'section-title fade-in-up', textContent: sd.title }),
+      el('p', {
+        className: 'save-date-eyebrow fade-in-up',
+        textContent: isUr ? '✦ تاریخ محفوظ فرمائیں ✦' : '✦ MARK YOUR CALENDAR ✦'
+      }),
+      el('h2', {
+        className: 'section-title fade-in-up',
+        textContent: isUr ? 'یادگار تاریخیں' : sd.title
+      }),
       el('img', {
         className: 'divider fade-in-up fade-delay-1',
         src: ASSETS.divider,
@@ -2567,6 +2649,19 @@
 
     // 3. Upgraded Dear Family Heirloom Letter Section
     const df = cfg.dearFamily;
+    const dearTitleText = state.guestName
+      ? isUr
+        ? `محترم ${state.guestName}`
+        : `Dear ${state.guestName}`
+      : isUr
+      ? 'عزیز اہلِ خانہ اور دوست احباب'
+      : df.title;
+    const dearBodyP1 = isUr
+      ? 'جناب و بیگم طارق حمید اپنے عزیز فرزندوں کی شادی کی پُرمسرت تقریبات میں آپ کی اور آپ کے اہلِ خانہ کی شرکت کے لیے دل کی گہرائیوں سے مدعو کرتے ہیں'
+      : df.p1;
+    const dearBodyP2 = isUr
+      ? 'آپ کی تشریف آوری اور پُرخلوص دعائیں ان یادگار شاموں کو مزید حسین اور بابرکت بنا دیں گی۔'
+      : df.p2;
     const dearFamilyEl = el('section', { className: 'dear-family-section' }, [
       el('div', { className: 'hanging-ornaments', 'aria-hidden': 'true' }, [
         el('img', { src: ASSETS.hanging, alt: '', loading: 'lazy', decoding: 'async' }),
@@ -2575,7 +2670,7 @@
       el('h2', {
         className: 'section-title fade-in-up',
         style: { whiteSpace: 'pre-line' },
-        textContent: df.title
+        textContent: dearTitleText
       }),
       el('img', {
         className: 'divider fade-in-up fade-delay-1',
@@ -2585,20 +2680,20 @@
         loading: 'lazy',
         decoding: 'async'
       }),
-      el('div', { className: 'dear-letter-frame fade-in-up fade-delay-2', dir: 'ltr' }, [
+      el('div', { className: 'dear-letter-frame fade-in-up fade-delay-2', dir: isUr ? 'rtl' : 'ltr' }, [
         el('span', { className: 'ec-corner tl', 'aria-hidden': 'true' }),
         el('span', { className: 'ec-corner tr', 'aria-hidden': 'true' }),
         el('span', { className: 'ec-corner bl', 'aria-hidden': 'true' }),
         el('span', { className: 'ec-corner br', 'aria-hidden': 'true' }),
         el('p', { className: 'dear-bismillah', dir: 'rtl', textContent: df.bismillah }),
         el('div', { className: 'body-text' }, [
-          el('p', { textContent: df.p1 }),
-          el('div', { className: 'dear-couple-flourish' }, [
+          el('p', { textContent: dearBodyP1 }),
+          el('div', { className: 'dear-couple-flourish', dir: 'ltr' }, [
             el('span', { className: 'dear-flourish-line', 'aria-hidden': 'true' }),
             el('span', { className: 'dear-couple-names', textContent: df.coupleHighlight }),
             el('span', { className: 'dear-flourish-line right', 'aria-hidden': 'true' })
           ]),
-          df.p2 ? el('p', { className: 'dear-p2', textContent: df.p2 }) : null
+          dearBodyP2 ? el('p', { className: 'dear-p2', textContent: dearBodyP2 }) : null
         ])
       ])
     ]);
@@ -2764,12 +2859,48 @@
           )
         ])
       );
-      const footerText = evItem.dressNote || 'RSVP: Tariq Hameed (03464586920) · Muhammad Khizer (03084638547)';
+      const guestSuffix = state.guestName ? ` (${state.guestName})` : '';
+      const waMsg = encodeURIComponent(
+        `Assalam-o-Alaikum! We are delighted to confirm our attendance for ${evItem.title} on ${evItem.eyebrow}${guestSuffix}.`
+      );
       eveningCardInner.appendChild(
-        el('div', { className: 'evening-footer-note' }, [
-          el('span', { className: 'evening-footer-star', textContent: '✦', 'aria-hidden': 'true' }),
-          el('span', { textContent: footerText }),
-          el('span', { className: 'evening-footer-star', textContent: '✦', 'aria-hidden': 'true' })
+        el('div', { className: 'rsvp-couture-bar' }, [
+          el(
+            'a',
+            {
+              className: 'rsvp-wa-btn',
+              href: `https://wa.me/923464586920?text=${waMsg}`,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              onClick: () => {
+                triggerHaptic(14);
+                showRoyalToast('Opening WhatsApp RSVP ✦');
+              }
+            },
+            [
+              svgEl(
+                'svg',
+                {
+                  viewBox: '0 0 24 24',
+                  fill: 'none',
+                  stroke: 'currentColor',
+                  'stroke-width': 2,
+                  'stroke-linecap': 'round',
+                  'stroke-linejoin': 'round',
+                  'aria-hidden': 'true'
+                },
+                [
+                  svgEl('path', { d: 'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z' })
+                ]
+              ),
+              el('span', { textContent: isUr ? 'واٹس ایپ پر شرکت کی تصدیق کریں' : 'RSVP on WhatsApp' })
+            ]
+          ),
+          el('div', { className: 'rsvp-call-row' }, [
+            el('a', { className: 'rsvp-call-link', href: 'tel:+923464586920' }, ['☎ Tariq Hameed']),
+            el('span', { className: 'rsvp-dot', textContent: '·', 'aria-hidden': 'true' }),
+            el('a', { className: 'rsvp-call-link', href: 'tel:+923084638547' }, ['☎ Muhammad Khizer'])
+          ])
         ])
       );
       void eveningCardInner.offsetWidth;
@@ -2817,7 +2948,7 @@
         el('img', { src: ASSETS.hanging, alt: '', className: 'evenings-hanging-right', loading: 'lazy', decoding: 'async' })
       ]),
       el('div', { className: 'evenings-header fade-in-up' }, [
-        el('h2', { className: 'evenings-title', textContent: te.title }),
+        el('h2', { className: 'evenings-title', textContent: isUr ? 'تقریبات کی تفصیلات' : te.title }),
         el('img', { className: 'evenings-divider', src: ASSETS.divider, alt: '', 'aria-hidden': 'true', loading: 'lazy', decoding: 'async' })
       ]),
       eveningTabsNode,
@@ -2961,7 +3092,7 @@
     };
 
     const venueEl = el('section', { className: 'venue-section', id: 'sec-venue' }, [
-      el('h2', { className: 'section-title fade-in-up', textContent: vn.title }),
+      el('h2', { className: 'section-title fade-in-up', textContent: isUr ? 'مقامِ تقریب' : vn.title }),
       el('img', {
         className: 'divider fade-in-up fade-delay-1',
         src: ASSETS.divider,
@@ -3015,6 +3146,84 @@
       if (nextPhoto) prefetchImage(nextPhoto.src, false);
     };
 
+    // Native <dialog closedby="any"> Fullscreen Gallery Lightbox
+    const lightboxImg = el('img', { className: 'lightbox-img', alt: '' });
+    const lightboxCap = el('p', { className: 'lightbox-caption' });
+    const lightboxCounter = el('span', { className: 'lightbox-counter' });
+    const lightboxDialog = el(
+      'dialog',
+      {
+        className: 'gallery-lightbox',
+        closedby: 'any',
+        'aria-label': 'Full photo preview'
+      },
+      [
+        el('div', { className: 'lightbox-inner' }, [
+          el('button', {
+            type: 'button',
+            className: 'lightbox-close',
+            'aria-label': 'Close photo preview',
+            textContent: '×',
+            onClick: () => lightboxDialog.close()
+          }),
+          el('div', { className: 'lightbox-img-wrap' }, [
+            lightboxImg,
+            el('button', {
+              type: 'button',
+              className: 'lightbox-nav prev',
+              'aria-label': 'Previous photo',
+              textContent: '‹',
+              onClick: () => {
+                setGallerySlide(state.galleryIndex - 1);
+                syncLightbox();
+              }
+            }),
+            el('button', {
+              type: 'button',
+              className: 'lightbox-nav next',
+              'aria-label': 'Next photo',
+              textContent: '›',
+              onClick: () => {
+                setGallerySlide(state.galleryIndex + 1);
+                syncLightbox();
+              }
+            })
+          ]),
+          el('div', { className: 'lightbox-meta' }, [lightboxCounter, lightboxCap])
+        ])
+      ]
+    );
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      lightboxDialog.addEventListener('click', (event) => {
+        if (event.target !== lightboxDialog) return;
+        const rect = lightboxDialog.getBoundingClientRect();
+        const isInside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!isInside) lightboxDialog.close();
+      });
+    }
+
+    const syncLightbox = () => {
+      const p = activePhotos[state.galleryIndex];
+      if (!p) return;
+      lightboxImg.src = p.src;
+      lightboxImg.alt = p.alt || '';
+      lightboxCap.textContent = p.caption || '';
+      lightboxCounter.textContent = `${state.galleryIndex + 1} / ${activePhotos.length}`;
+    };
+
+    const openGalleryLightbox = (idx) => {
+      if (typeof idx === 'number') setGallerySlide(idx);
+      syncLightbox();
+      try {
+        if (typeof lightboxDialog.showModal === 'function') lightboxDialog.showModal();
+      } catch {}
+    };
+
     const renderGallerySlides = (photos) => {
       activePhotos = photos;
       state.galleryIndex = 0;
@@ -3036,9 +3245,13 @@
               className: `gallery-slide${idx === 0 ? ' is-active' : ''}`,
               role: 'group',
               'aria-roledescription': 'slide',
-              'aria-label': `Photo ${idx + 1} of ${photos.length}`
+              'aria-label': `Photo ${idx + 1} of ${photos.length}`,
+              onClick: () => openGalleryLightbox(idx)
             },
-            [el('img', imgAttrs)]
+            [
+              el('img', imgAttrs),
+              el('span', { className: 'gallery-zoom-hint', textContent: '⤢', 'aria-hidden': 'true' })
+            ]
           )
         );
         dotsContainer.appendChild(
@@ -3121,6 +3334,7 @@
         onPointerUp: (e) => {
           if (dragStartX === null) return;
           const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
           const wasHorizontal = isHorizontalDrag;
           dragStartX = null;
           dragStartY = null;
@@ -3132,6 +3346,9 @@
             setGallerySlide(dx < 0 ? state.galleryIndex + 1 : state.galleryIndex - 1);
           } else {
             setGallerySlide(state.galleryIndex);
+            if (!wasHorizontal && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+              openGalleryLightbox(state.galleryIndex);
+            }
           }
         },
         onPointerCancel: () => {
@@ -3149,7 +3366,7 @@
     );
 
     const galleryEl = el('section', { className: 'gallery-section', id: 'sec-gallery' }, [
-      el('h2', { className: 'section-title fade-in-up', textContent: cfg.gallery.title }),
+      el('h2', { className: 'section-title fade-in-up', textContent: isUr ? 'حسین لمحات' : cfg.gallery.title }),
       el('img', {
         className: 'divider fade-in-up fade-delay-1',
         src: ASSETS.divider,
@@ -3160,7 +3377,8 @@
       }),
       el('div', { className: 'gallery-royal-frame fade-in-up fade-delay-2' }, [slideshowEl]),
       galleryCaption,
-      dotsContainer
+      dotsContainer,
+      lightboxDialog
     ]);
 
     // 7. Upgraded Signoff / Closing Dua Sanctuary + Interactive Send Blessings
@@ -3171,6 +3389,7 @@
       type: 'button',
       className: 'bless-btn',
       onClick: () => {
+        triggerHaptic([12, 30, 12]);
         blessTaps += 1;
         blessBtn.classList.add('blessed');
         blessBtn.textContent =
@@ -3251,6 +3470,13 @@
 
     const activeBandTheme = (te.events[state.eveningTab] || te.events[0]).key;
 
+    const buildCoutureSeam = (bgVar) =>
+      el('div', { className: 'couture-section-seam', style: { background: bgVar }, 'aria-hidden': 'true' }, [
+        el('span'),
+        el('i'),
+        el('span')
+      ]);
+
     storyBandWrap = el(
       'div',
       {
@@ -3258,7 +3484,7 @@
         'data-band-theme': activeBandTheme
       },
       [
-        buildTornDivider('var(--theme-cal-deep)', 'var(--story-band-top)', 'B', true),
+        buildCoutureSeam('linear-gradient(180deg, var(--theme-cal-deep) 0%, var(--story-band-top) 100%)'),
         dearFamilyEl,
         el('div', { className: 'band-deep-sep', 'aria-hidden': 'true' }, [el('span')]),
         eveningsEl
@@ -3272,16 +3498,16 @@
         'data-band-theme': activeBandTheme
       },
       [
-        buildTornDivider('var(--moments-prev-bg)', 'var(--moments-band-top)', 'B', false),
+        buildCoutureSeam('linear-gradient(180deg, var(--story-band-bottom) 0%, var(--moments-band-top) 100%)'),
         galleryEl,
-        buildTornDivider('var(--moments-band-bottom)', 'var(--parchment)', 'A', true)
+        buildCoutureSeam('linear-gradient(180deg, var(--moments-band-bottom) 0%, #140509 100%)')
       ]
     );
 
     const cardEl = el(
       'div',
       {
-        className: `card ${state.isRevealed ? 'revealed' : ''} notranslate`,
+        className: `card ${state.isRevealed ? 'revealed' : ''}${isUr ? ' lang-ur' : ''} notranslate`,
         'data-theme': cfg.primaryTheme,
         translate: 'no'
       },
@@ -3296,7 +3522,7 @@
         storyBandWrap,
         momentsBandWrap,
         venueEl,
-        buildTornDivider('#e9ddca', 'var(--dark)', 'B', false),
+        buildCoutureSeam('linear-gradient(180deg, #140509 0%, var(--dark) 100%)'),
         signoffEl
       ]
     );
