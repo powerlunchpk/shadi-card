@@ -1,0 +1,10 @@
+{
+  "name": "Tariq Hameed Family — Wedding Invitation",
+  "short_name": "Tariq Hameed Wedding",
+  "description": "Personal royal wedding invitation from Mr. and Mrs. Tariq Hameed.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1012",
+  "theme_color": "#1a1012"
+}
