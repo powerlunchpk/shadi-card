@@ -2565,99 +2565,29 @@
       ]
     );
 
-    // 2. Unified Royal Date Triptych & Live Horological Watch-Dial Countdown Section
+    // 2. Unified Royal Date Triptych & Timeless Royal Editorial Countdown Section
     const sd = cfg.saveDate;
     const cb = cfg.countdownBanner;
     const pad2 = (n) => String(n).padStart(2, '0');
     const initialCD = getCountdown(cb.targetDate);
-    const DIAL_R = 34;
-    const DIAL_CIRC = +(2 * Math.PI * DIAL_R).toFixed(2);
-
-    const buildWatchDial = (valText, labelText, idKey, isLive = false) => {
-      const numEl = el('span', {
-        className: `horo-dial-num${isLive ? ' countdown-sec-num' : ''}`,
-        textContent: valText
-      });
-      const arcEl = svgEl('circle', {
-        class: 'horo-dial-arc',
-        cx: '40',
-        cy: '40',
-        r: String(DIAL_R),
-        'stroke-dasharray': String(DIAL_CIRC),
-        'stroke-dashoffset': String(DIAL_CIRC),
-        transform: 'rotate(-90 40 40)'
-      });
-      const ticks = Array.from({ length: 12 }, (_, ti) => {
-        const ang = (ti * 30 * Math.PI) / 180;
-        const x1 = (40 + Math.cos(ang) * 28.5).toFixed(1);
-        const y1 = (40 + Math.sin(ang) * 28.5).toFixed(1);
-        const x2 = (40 + Math.cos(ang) * 30.8).toFixed(1);
-        const y2 = (40 + Math.sin(ang) * 30.8).toFixed(1);
-        return svgEl('line', {
-          x1,
-          y1,
-          x2,
-          y2,
-          stroke: 'rgba(244,218,146,0.34)',
-          'stroke-width': ti % 3 === 0 ? '1.1' : '0.6'
-        });
-      });
-      const dialSvg = svgEl(
-        'svg',
-        { class: 'horo-dial-svg', viewBox: '0 0 80 80', fill: 'none', 'aria-hidden': 'true' },
-        [
-          svgEl('defs', {}, [
-            svgEl('linearGradient', { id: `horoGold_${idKey}`, x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, [
-              svgEl('stop', { offset: '0%', 'stop-color': '#fff7da' }),
-              svgEl('stop', { offset: '50%', 'stop-color': '#f0ce7c' }),
-              svgEl('stop', { offset: '100%', 'stop-color': '#b8822e' })
-            ])
-          ]),
-          svgEl('circle', { cx: '40', cy: '40', r: String(DIAL_R), class: 'horo-dial-track' }),
-          ...ticks,
-          arcEl
-        ]
-      );
-      arcEl.setAttribute('stroke', `url(#horoGold_${idKey})`);
-
-      const wrap = el('div', { className: `horo-dial${isLive ? ' is-live' : ''}` }, [
-        el('div', { className: 'horo-dial-face' }, [dialSvg, numEl]),
-        el('span', { className: 'horo-dial-lbl', textContent: labelText })
-      ]);
-      return { wrap, numEl, arcEl };
-    };
-
-    const dialDays = buildWatchDial(String(initialCD.days), isUr ? 'دن' : 'DAYS', 'd');
-    const dialHours = buildWatchDial(pad2(initialCD.hours), isUr ? 'گھنٹے' : 'HRS', 'h');
-    const dialMinutes = buildWatchDial(pad2(initialCD.minutes), isUr ? 'منٹ' : 'MINS', 'm');
-    const dialSeconds = buildWatchDial(pad2(initialCD.seconds), isUr ? 'سیکنڈ' : 'SECS', 's', true);
-
-    const setDialProgress = (arcEl, ratio) => {
-      const clamped = Math.max(0.04, Math.min(1, ratio));
-      arcEl.style.strokeDashoffset = (DIAL_CIRC * (1 - clamped)).toFixed(2);
-    };
-
-    const syncDials = (cd, animateSec = false) => {
-      dialDays.numEl.textContent = cd.days;
-      dialHours.numEl.textContent = pad2(cd.hours);
-      dialMinutes.numEl.textContent = pad2(cd.minutes);
-      const nextSec = pad2(cd.seconds);
-      if (dialSeconds.numEl.textContent !== nextSec) {
-        dialSeconds.numEl.textContent = nextSec;
-        if (animateSec) {
-          secTickToggle = !secTickToggle;
-          dialSeconds.numEl.setAttribute('data-tick', secTickToggle ? 'a' : 'b');
-        }
-      }
-      setDialProgress(dialDays.arcEl, Math.min(1, cd.days / 365));
-      setDialProgress(dialHours.arcEl, cd.hours / 24);
-      setDialProgress(dialMinutes.arcEl, cd.minutes / 60);
-      setDialProgress(dialSeconds.arcEl, cd.seconds === 0 ? 1 : cd.seconds / 60);
-    };
-
+    const numDays = el('span', { className: 'ed-cd-num', textContent: String(initialCD.days) });
+    const numHours = el('span', { className: 'ed-cd-num', textContent: pad2(initialCD.hours) });
+    const numMinutes = el('span', { className: 'ed-cd-num', textContent: pad2(initialCD.minutes) });
+    const numSeconds = el('span', { className: 'ed-cd-num countdown-sec-num', textContent: pad2(initialCD.seconds) });
     let secTickToggle = false;
-    syncDials(initialCD, false);
-    countdownTimer = setInterval(() => syncDials(getCountdown(cb.targetDate), true), 1000);
+
+    countdownTimer = setInterval(() => {
+      const cd = getCountdown(cb.targetDate);
+      numDays.textContent = cd.days;
+      numHours.textContent = pad2(cd.hours);
+      numMinutes.textContent = pad2(cd.minutes);
+      const nextSec = pad2(cd.seconds);
+      if (numSeconds.textContent !== nextSec) {
+        numSeconds.textContent = nextSec;
+        secTickToggle = !secTickToggle;
+        numSeconds.setAttribute('data-tick', secTickToggle ? 'a' : 'b');
+      }
+    }, 1000);
 
     const calFxCanvas = el('canvas', { className: 'cal-fx-canvas', 'aria-hidden': 'true' });
     const calDeck = el('div', { className: 'royal-cal-deck' });
@@ -2688,50 +2618,35 @@
       calStage
     ]);
 
-    const buildAstrolabeSvg = () =>
-      svgEl(
-        'svg',
-        { className: 'horo-astrolabe-svg', viewBox: '0 0 260 260', fill: 'none', 'aria-hidden': 'true' },
-        [
-          svgEl('circle', { cx: '130', cy: '130', r: '120', stroke: 'rgba(244,218,146,0.14)', 'stroke-width': '0.8', 'stroke-dasharray': '3 5' }),
-          svgEl('circle', { cx: '130', cy: '130', r: '96', stroke: 'rgba(244,218,146,0.1)', 'stroke-width': '0.7' }),
-          svgEl('polygon', {
-            points: '130,14 152,108 246,130 152,152 130,246 108,152 14,130 108,108',
-            stroke: 'rgba(244,218,146,0.11)',
-            'stroke-width': '0.7'
-          }),
-          svgEl('polygon', {
-            points: '48,48 130,98 212,48 162,130 212,212 130,162 48,212 98,130',
-            stroke: 'rgba(244,218,146,0.08)',
-            'stroke-width': '0.6'
-          })
-        ]
-      );
+    const buildEdCol = (numNode, lblText, isSec = false) =>
+      el('div', { className: `ed-cd-col${isSec ? ' is-sec' : ''}` }, [
+        numNode,
+        el('span', { className: 'ed-cd-lbl', textContent: lblText })
+      ]);
+
+    const buildEdSep = () => el('span', { className: 'ed-cd-sep', textContent: '✦', 'aria-hidden': 'true' });
 
     const countdownIntegratedPanel = el('div', { className: 'countdown-lanterns-section cal-integrated-countdown' }, [
-      buildAstrolabeSvg(),
-      el('div', { className: 'cal-couture-sep', 'aria-hidden': 'true' }, [
-        el('span'),
-        el('i'),
-        el('span')
-      ]),
-      el('div', { className: 'horo-open-stage fade-in-up fade-delay-1' }, [
+      el('div', { className: 'ed-cd-stage fade-in-up fade-delay-1' }, [
         el('p', {
-          className: 'horo-eyebrow',
+          className: 'ed-cd-eyebrow',
           textContent: isUr ? '✦ پہلی تقریب تک ✦' : '✦ UNTIL THE FIRST BARAAT ✦'
         }),
         el('h2', {
           className: 'countdown-script-title',
           textContent: isUr ? 'لمحوں کا انتظار' : 'Counting Down'
         }),
-        el('div', { className: 'horo-dials-row' }, [
-          dialDays.wrap,
-          dialHours.wrap,
-          dialMinutes.wrap,
-          dialSeconds.wrap
+        el('div', { className: 'ed-cd-band' }, [
+          buildEdCol(numDays, isUr ? 'دن' : 'DAYS'),
+          buildEdSep(),
+          buildEdCol(numHours, isUr ? 'گھنٹے' : 'HRS'),
+          buildEdSep(),
+          buildEdCol(numMinutes, isUr ? 'منٹ' : 'MINS'),
+          buildEdSep(),
+          buildEdCol(numSeconds, isUr ? 'سیکنڈ' : 'SECS', true)
         ]),
         el('p', {
-          className: 'horo-footer-note',
+          className: 'ed-cd-note',
           textContent: isUr ? 'لاہور · ۱۵ جنوری ۲۰۲۷ · شام ۷ بجے' : 'Lahore · 15 January 2027 · 7:00 PM'
         })
       ])
