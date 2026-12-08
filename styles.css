@@ -89,16 +89,14 @@ body{font-family:var(--font-manrope);background:#100608;overflow:hidden}
   .section-title,.dear-family-section .section-title,.save-date-section .section-title,.three-evenings-section .section-title,.venue-section .section-title,.gallery-section .section-title{margin-bottom:4px;font-size:1.22rem!important;font-weight:600!important}
   .divider,.evenings-divider,.dear-family-section .divider,.save-date-section .divider,.venue-section .divider,.gallery-section .divider{opacity:.9!important;width:140px!important;max-width:140px!important;margin-top:5px!important;display:block!important}
   .countdown-lanterns-section{padding:6px 14px 30px}
-  .countdown-lanterns-section.cal-integrated-countdown{padding:4px 12px 28px}
-  .countdown-couture-wrap{max-width:268px}
-  .countdown-couture-card{padding:16px 10px 15px}
-  .countdown-eyebrow{font-size:.42rem;letter-spacing:.18em}
-  .countdown-script-title{font-size:1.78rem;margin:3px 0 6px}
-  .countdown-until-pill{font-size:.4rem;padding:3px 9px;margin-bottom:13px}
-  .countdown-editorial-row{gap:5px;max-width:100%}
-  .countdown-ed-col{padding:11px 2px 9px;border-radius:22px 22px 9px 9px}
-  .countdown-ed-num{font-size:1.38rem}
-  .countdown-ed-lbl{font-size:.38rem;letter-spacing:.12em;margin-top:4px}
+  .countdown-lanterns-section.cal-integrated-countdown{padding:8px 12px 30px}
+  .horo-astrolabe-svg{width:236px;height:236px}
+  .horo-eyebrow{font-size:.42rem;letter-spacing:.26em}
+  .countdown-script-title{font-size:1.86rem;margin:4px 0 14px}
+  .horo-dials-row{gap:7px;max-width:268px}
+  .horo-dial-num{font-size:1.18rem}
+  .horo-dial-lbl{font-size:.38rem;letter-spacing:.14em;margin-top:5px}
+  .horo-footer-note{font-size:.66rem;margin-top:14px}
   .dear-family-section{padding:26px 14px 30px}
   .dear-family-section .hanging-ornaments{height:55px}
   .dear-family-section .hanging-ornaments img{height:48px}
@@ -386,24 +384,28 @@ body{font-family:var(--font-manrope);background:#100608;overflow:hidden}
 .scrollcue-chevrons .chev.c2{animation-delay:.22s}
 @keyframes chevPulse{0%,100%{opacity:.22;transform:rotate(45deg) translate(-1px,-1px)}50%{opacity:1;transform:rotate(45deg) translate(1px,1px)}}
 .countdown-lanterns-section{background:radial-gradient(circle at 50% 35%,#faf4ea 0%,#f2eadf 65%,#eadec9 100%);text-align:center;width:100%;padding:34px 20px 44px;position:relative;overflow:hidden}
-.countdown-lanterns-section.cal-integrated-countdown{background:linear-gradient(180deg,var(--theme-cal-deep) 0%,#1d0409 55%,var(--theme-cal-deep) 100%);padding:6px 14px 36px;position:relative;z-index:3}
-.cal-couture-sep{display:flex;align-items:center;justify-content:center;gap:10px;width:min(200px,62%);margin:0 auto 18px}
+.countdown-lanterns-section.cal-integrated-countdown{background:radial-gradient(76% 64% at 50% 52%,rgba(156,40,58,.24) 0%,rgba(24,5,10,0) 70%),linear-gradient(180deg,var(--theme-cal-deep) 0%,#1a0409 55%,var(--theme-cal-deep) 100%);padding:10px 16px 40px;position:relative;z-index:3;overflow:hidden}
+.horo-astrolabe-svg{position:absolute;top:52%;left:50%;width:min(320px,84vw);height:min(320px,84vw);transform:translate(-50%,-50%);pointer-events:none;z-index:0;opacity:.75;animation:astrolabeSpin 72s linear infinite}
+@keyframes astrolabeSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.cal-couture-sep{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;width:min(200px,62%);margin:0 auto 20px}
 .cal-couture-sep span{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(244,218,146,.52))}
 .cal-couture-sep span:last-child{background:linear-gradient(90deg,rgba(244,218,146,.52),transparent)}
 .cal-couture-sep i{display:block;width:6px;height:6px;background:#f5dfa2;transform:rotate(45deg);box-shadow:0 0 8px rgba(245,223,162,.65)}
-.countdown-couture-wrap{width:100%;max-width:min(340px,94vw);margin:0 auto;padding:3px;border-radius:20px;background:linear-gradient(145deg,rgba(246,222,158,.72) 0%,rgba(184,146,90,.24) 50%,rgba(240,214,148,.68) 100%);box-shadow:0 22px 46px rgba(6,1,3,.65),0 0 30px var(--theme-glow)}
-.countdown-couture-card{position:relative;border-radius:17px;padding:22px 14px 20px;background:radial-gradient(circle at 50% 14%,rgba(88,18,34,.95) 0%,rgba(40,8,15,.98) 58%,rgba(18,3,7,.99) 100%);border:1px solid rgba(240,214,148,.32);box-shadow:inset 0 0 0 5px rgba(228,206,158,.05),inset 0 0 0 6px rgba(228,206,158,.13);display:flex;flex-direction:column;align-items:center}
-.cal-integrated-countdown .countdown-eyebrow{color:rgba(228,206,158,.78);font-size:.48rem;letter-spacing:.22em;margin:0}
-.cal-integrated-countdown .countdown-script-title{background:linear-gradient(180deg,#fff9e6 0%,#f4d68c 55%,#c48f38 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55));font-size:clamp(1.9rem,8vw,2.45rem);margin:4px 0 8px}
-.countdown-until-pill{display:inline-block;padding:4px 12px;margin-bottom:16px;border-radius:999px;background:rgba(14,4,8,.52);border:1px solid rgba(228,206,158,.32);font-family:var(--font-manrope);font-size:.46rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#f5dfa2;font-variant-numeric:lining-nums tabular-nums}
-.cal-integrated-countdown .countdown-editorial-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%;max-width:100%}
-.cal-integrated-countdown .countdown-ed-col{padding:13px 4px 11px;border-radius:28px 28px 10px 10px;background:linear-gradient(180deg,rgba(56,12,22,.88) 0%,rgba(22,5,10,.96) 100%);border:1px solid rgba(240,214,148,.34);box-shadow:0 10px 22px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,244,210,.18)}
-.cal-integrated-countdown .countdown-ed-col:before{display:none}
-.cal-integrated-countdown .countdown-ed-col.is-live{border-color:rgba(248,224,158,.7);background:linear-gradient(180deg,rgba(92,20,36,.92) 0%,rgba(30,6,12,.96) 100%);box-shadow:0 10px 24px rgba(0,0,0,.52),0 0 18px rgba(232,188,96,.24),inset 0 1px 0 rgba(255,248,220,.3)}
-.cd-pip{width:4px;height:4px;transform:rotate(45deg);background:rgba(244,218,146,.72);margin-bottom:6px;display:block}
-.countdown-ed-col.is-live .cd-pip{background:#fff4cf;box-shadow:0 0 8px rgba(255,238,176,.9)}
-.cal-integrated-countdown .countdown-ed-num{color:#fff4d6;font-size:clamp(1.48rem,6.2vw,1.9rem);font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.55)}
-.cal-integrated-countdown .countdown-ed-lbl{color:rgba(228,206,158,.76);font-size:.42rem;font-weight:700;letter-spacing:.14em;margin-top:5px}
+.horo-open-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;width:100%;max-width:348px;margin:0 auto}
+.horo-eyebrow{font-family:var(--font-manrope);font-size:.48rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:rgba(244,218,146,.82);margin:0}
+.cal-integrated-countdown .countdown-script-title{background:linear-gradient(180deg,#fff9e6 0%,#f5da92 55%,#c48f38 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px rgba(0,0,0,.62));font-size:clamp(2.05rem,8.4vw,2.6rem);margin:4px 0 18px}
+.horo-dials-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:336px;margin:0 auto}
+.horo-dial{display:flex;flex-direction:column;align-items:center}
+.horo-dial-face{position:relative;width:100%;aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 38% 30%,rgba(68,15,28,.92) 0%,rgba(22,5,10,.96) 72%,rgba(12,2,5,.98) 100%);box-shadow:0 12px 26px rgba(0,0,0,.58),inset 0 1px 1px rgba(255,244,210,.16)}
+.horo-dial.is-live .horo-dial-face{background:radial-gradient(circle at 38% 30%,rgba(96,22,38,.96) 0%,rgba(28,6,12,.97) 72%,rgba(14,3,7,.99) 100%);box-shadow:0 12px 28px rgba(0,0,0,.62),0 0 22px rgba(240,200,104,.28),inset 0 1px 1px rgba(255,248,220,.26)}
+.horo-dial-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.horo-dial-track{stroke:rgba(244,218,146,.16);stroke-width:2}
+.horo-dial-arc{stroke-width:2.4;stroke-linecap:round;transition:stroke-dashoffset .85s var(--ease-out-expo)}
+.horo-dial.is-live .horo-dial-arc{stroke-width:2.7;filter:drop-shadow(0 0 4px rgba(255,232,162,.65))}
+.horo-dial-num{position:relative;z-index:2;font-family:var(--font-display);font-size:clamp(1.28rem,5.4vw,1.62rem);font-weight:600;line-height:1;color:#fff6dc;font-variant-numeric:lining-nums tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.horo-dial-lbl{font-family:var(--font-manrope);font-size:.44rem;font-weight:700;letter-spacing:.18em;padding-left:.18em;text-transform:uppercase;color:rgba(244,218,146,.76);margin-top:7px}
+.horo-dial.is-live .horo-dial-lbl{color:#fae6b6}
+.horo-footer-note{margin-top:16px;font-family:var(--font-display);font-style:italic;font-size:.78rem;color:rgba(232,214,186,.74);letter-spacing:.03em}
 .hero-to-dates-seam{width:100%;padding:8px 0 2px;background:var(--theme-cal-top);display:flex;align-items:center;justify-content:center;gap:10px;position:relative;z-index:4}
 .hero-to-dates-seam span{width:min(88px,26%);height:1px;background:linear-gradient(90deg,transparent,rgba(244,218,146,.52))}
 .hero-to-dates-seam span:last-child{background:linear-gradient(90deg,rgba(244,218,146,.52),transparent)}
@@ -775,7 +777,7 @@ body{font-family:var(--font-manrope);background:#100608;overflow:hidden}
 .gallery-section{content-visibility:auto;contain-intrinsic-size:auto none auto 540px}
 .signoff-section{content-visibility:auto;contain-intrinsic-size:auto none auto 580px}
 @media (prefers-reduced-motion:reduce){
-  .awake.entrance .night,.awake .night,.hero-arch-rays,.diya-glow,.lantern-glow,.doors-seam-glow,.doors-knocker-halo,.seal-wave,.doors-seal-medallion,.seal-orbit,.seal-orbit-inner,.doors-prompt-cta,.doors-prompt-cta:after,.entrance.revealed .hero-crest-svg .crest-jewel,.entrance.revealed .hero-royal-name,.royal-calendar-stage.landed .floral-frame-svg,.equalizer-bars .bar,.countdown-sec-num[data-tick="a"],.countdown-sec-num[data-tick="b"]{animation:none!important}
+  .awake.entrance .night,.awake .night,.hero-arch-rays,.diya-glow,.lantern-glow,.doors-seam-glow,.doors-knocker-halo,.seal-wave,.doors-seal-medallion,.seal-orbit,.seal-orbit-inner,.doors-prompt-cta,.doors-prompt-cta:after,.entrance.revealed .hero-crest-svg .crest-jewel,.entrance.revealed .hero-royal-name,.royal-calendar-stage.landed .floral-frame-svg,.equalizer-bars .bar,.countdown-sec-num[data-tick="a"],.countdown-sec-num[data-tick="b"],.horo-astrolabe-svg{animation:none!important}
   .doors-seal-medallion,.doors-prompt-cta,.evening-tab-pill,.venue-tab-pill,.evening-cal-btn,.evening-map-link,.journey-dock,.journey-dock-btn{transition-timing-function:ease-out}
   .entrance.opening .palace-door-leaf.left,.entrance.opening .palace-door-leaf.right{transform:none;opacity:0;transition:opacity .45s ease}
 }
