@@ -1194,89 +1194,113 @@
     );
   }
 
-  function buildFlipCalPage(monthData, weekdays, invitedEvents, calFooter, interactive) {
-    const holes = el(
-      'div',
-      { className: 'royal-cal-holes', 'aria-hidden': 'true' },
-      Array.from({ length: 5 }, () => el('span', { className: 'cal-hole' }))
+  function buildCalMughalCrownSvg() {
+    return svgEl(
+      'svg',
+      {
+        class: 'cal-mughal-crown',
+        viewBox: '0 0 280 42',
+        fill: 'none',
+        'aria-hidden': 'true'
+      },
+      [
+        svgEl('defs', {}, [
+          svgEl('linearGradient', { id: 'calCrownGold', x1: '0%', y1: '0%', x2: '100%', y2: '0%' }, [
+            svgEl('stop', { offset: '0%', 'stop-color': 'rgba(244,218,146,0)' }),
+            svgEl('stop', { offset: '22%', 'stop-color': '#e4bd67' }),
+            svgEl('stop', { offset: '50%', 'stop-color': '#fff6d4' }),
+            svgEl('stop', { offset: '78%', 'stop-color': '#e4bd67' }),
+            svgEl('stop', { offset: '100%', 'stop-color': 'rgba(244,218,146,0)' })
+          ])
+        ]),
+        svgEl('path', {
+          d: 'M10 38 C46 38, 72 32, 96 24 C116 18, 128 10, 140 4 C152 10, 164 18, 184 24 C208 32, 234 38, 270 38',
+          stroke: 'url(#calCrownGold)',
+          'stroke-width': '1.35',
+          'stroke-linecap': 'round'
+        }),
+        svgEl('path', {
+          d: 'M34 38 C64 38, 86 33, 106 27 C122 22, 131 15, 140 11 C149 15, 158 22, 174 27 C194 33, 216 38, 246 38',
+          stroke: 'url(#calCrownGold)',
+          'stroke-width': '0.65',
+          'stroke-opacity': '0.55'
+        }),
+        svgEl('polygon', {
+          points: '140,15 144,21 140,27 136,21',
+          fill: '#fff5cf'
+        }),
+        svgEl('circle', { cx: '124', cy: '25', r: '1.5', fill: '#e4bd67' }),
+        svgEl('circle', { cx: '156', cy: '25', r: '1.5', fill: '#e4bd67' })
+      ]
     );
+  }
 
-    const header = el('div', { className: 'royal-cal-header' }, [
-      el('span', { className: 'royal-cal-line' }),
-      el('span', { className: 'royal-cal-month', textContent: monthData.monthYear }),
-      el('span', { className: 'royal-cal-line right' })
-    ]);
+  function buildCoutureCalPlaque(monthData, weekdays, invitedEvents, calFooter) {
+    const [monthWord, yearWord] = String(monthData.monthYear || 'JANUARY 2027').split(' ');
+    const niceMonth = monthWord ? monthWord.charAt(0).toUpperCase() + monthWord.slice(1).toLowerCase() : 'January';
 
-    const weekdayRow = el(
+    const formatCalShortName = (ev) => {
+      if (ev.key === 'mehndi') return "Khizer's\nBaraat";
+      if (ev.key === 'baraat') return "Moazzam's\nBaraat";
+      if (ev.key === 'walima') return 'Combined\nWalima';
+      return ev.label;
+    };
+
+    const getDayShort = (ev) => {
+      const m = String(ev.shortDate || ev.eyebrow || '').match(/^(MON|TUE|WED|THU|FRI|SAT|SUN)/i);
+      return m ? m[1].toUpperCase() : 'EVE';
+    };
+
+    const list = Array.isArray(invitedEvents) ? invitedEvents : [];
+    const triptych = el(
       'div',
-      { className: 'royal-cal-weekdays' },
-      weekdays.map((wd) => el('span', { className: 'royal-cal-weekday', textContent: wd }))
-    );
-
-    const eventByDay = {};
-    if (monthData.isTargetMonth && Array.isArray(invitedEvents)) {
-      invitedEvents.forEach((ev) => {
-        eventByDay[ev.dayNum] = ev;
-      });
-    }
-
-    const grid = el(
-      'div',
-      { className: 'royal-cal-grid' },
-      monthData.slots.map((dayNum) => {
-        if (dayNum === null) return el('span', { className: 'royal-cal-day empty' });
-        const matchedEvent = interactive ? eventByDay[dayNum] : null;
-        if (!matchedEvent) {
-          return el('span', { className: 'royal-cal-day' }, [
-            el('span', { className: 'royal-cal-day-num', textContent: dayNum })
-          ]);
-        }
+      { className: 'date-triptych', 'data-count': String(list.length) },
+      list.map((ev, idx) => {
+        const isCenterCrown = list.length === 3 && idx === 1;
         return el(
           'a',
           {
-            className: 'royal-cal-day day-big',
-            href: buildGoogleCalendarUrl(matchedEvent.calendarEvent),
+            className: `date-arch-pillar${isCenterCrown ? ' is-crown' : ''}`,
+            'data-fn-theme': ev.key,
+            style: { '--day-idx': String(idx) },
+            href: buildGoogleCalendarUrl(ev.calendarEvent),
             target: '_blank',
             rel: 'noopener noreferrer',
-            title: `${matchedEvent.calendarEvent.summary} — Tap to add to Calendar`,
+            title: `Add ${ev.title} to Calendar`,
             onClick: () => {
-              showRoyalToast(`Opening Calendar for ${matchedEvent.title} ✦`);
+              showRoyalToast(`Opening Calendar for ${ev.title} ✦`);
             }
           },
-          [buildFloralFrameSvg(dayNum), el('span', { className: 'royal-cal-day-num', textContent: dayNum })]
+          [
+            el('span', { className: 'pillar-gem', 'aria-hidden': 'true' }),
+            el('span', { className: 'pillar-weekday', textContent: getDayShort(ev) }),
+            el('span', { className: 'pillar-day', textContent: String(ev.dayNum) }),
+            el('span', { className: 'pillar-rule', 'aria-hidden': 'true' }),
+            el('span', { className: 'pillar-title', textContent: formatCalShortName(ev) }),
+            el('span', { className: 'pillar-save', textContent: '+ Save' })
+          ]
         );
       })
     );
 
-    const footerText = monthData.isTargetMonth && calFooter ? calFooter : monthData.footer;
-    const legendNode =
-      monthData.isTargetMonth && Array.isArray(invitedEvents) && invitedEvents.length > 1
-        ? el(
-            'div',
-            { className: 'royal-cal-legend' },
-            invitedEvents.map((ev) =>
-              el('a', {
-                className: 'cal-legend-chip',
-                href: buildGoogleCalendarUrl(ev.calendarEvent),
-                target: '_blank',
-                rel: 'noopener noreferrer',
-                textContent: `${ev.dayNum} ${ev.label}`,
-                title: `Add ${ev.title} to Calendar`,
-                onClick: () => {
-                  showRoyalToast(`Opening Calendar for ${ev.title} ✦`);
-                }
-              })
-            )
-          )
-        : null;
+    const header = el('div', { className: 'royal-cal-header-stack' }, [
+      buildCalMughalCrownSvg(),
+      el('div', { className: 'royal-cal-month-display', textContent: niceMonth }),
+      el('div', { className: 'royal-cal-year-row' }, [
+        el('span', { className: 'royal-cal-line' }),
+        el('span', { className: 'royal-cal-year', textContent: yearWord || '2027' }),
+        el('span', { className: 'royal-cal-line right' })
+      ])
+    ]);
 
-    return el('div', { className: 'royal-cal-page' }, [
-      holes,
+    return el('div', { className: 'royal-cal-page couture-suite' }, [
+      el('span', { className: 'ec-corner tl', 'aria-hidden': 'true' }),
+      el('span', { className: 'ec-corner tr', 'aria-hidden': 'true' }),
+      el('span', { className: 'ec-corner bl', 'aria-hidden': 'true' }),
+      el('span', { className: 'ec-corner br', 'aria-hidden': 'true' }),
       header,
-      weekdayRow,
-      grid,
-      el('div', { className: 'royal-cal-footer', textContent: footerText }),
-      legendNode
+      triptych,
+      el('p', { className: 'cal-tap-hint', textContent: 'Tap any evening above to save to your calendar' })
     ]);
   }
 
@@ -1286,7 +1310,6 @@
     stageEl,
     deckEl,
     fxCanvas,
-    replayBtn,
     weekdays,
     invitedEvents,
     calFooter,
@@ -1406,62 +1429,20 @@
       while (timers.length) clearTimeout(timers.pop());
     };
 
-    const setBasePage = (monthData, interactive) => {
-      const existingBase = deckEl.querySelector(':scope > .royal-cal-page');
-      const nextBase = buildFlipCalPage(monthData, weekdays, invitedEvents, calFooter, interactive);
-      if (existingBase) existingBase.replaceWith(nextBase);
-      else deckEl.prepend(nextBase);
-    };
+    const targetMonth = FLIP_MONTHS[FLIP_MONTHS.length - 1];
+    deckEl.innerHTML = '';
+    deckEl.appendChild(buildCoutureCalPlaque(targetMonth, weekdays, invitedEvents, calFooter));
 
-    const runFlipSequence = () => {
-      const runId = ++activeFlipRun;
-      clearAllTimers();
-      fx.running = false;
-      if (ctx) ctx.clearRect(0, 0, fx.w, fx.h);
-
-      sectionEl.classList.remove('revealed-date');
-      stageEl.classList.remove('landed');
-      deckEl.querySelectorAll('.royal-cal-leaf').forEach((n) => n.remove());
-
-      setBasePage(FLIP_MONTHS[0], false);
-
-      const stepDelays = [240, 620, 1010, 1430];
-      for (let i = 0; i < FLIP_MONTHS.length - 1; i++) {
-        const isLast = i === FLIP_MONTHS.length - 2;
-        const tid = setTimeout(() => {
-          if (runId !== activeFlipRun) return;
-          const outgoing = FLIP_MONTHS[i];
-          const incoming = FLIP_MONTHS[i + 1];
-
-          const leaf = el('div', { className: `royal-cal-leaf ${isLast ? 'slow' : ''}`, 'aria-hidden': 'true' }, [
-            el('div', { className: 'leaf-face leaf-front' }, [
-              buildFlipCalPage(outgoing, weekdays, invitedEvents, calFooter, false)
-            ]),
-            el('div', { className: 'leaf-face leaf-back' })
-          ]);
-          deckEl.appendChild(leaf);
-          setBasePage(incoming, isLast);
-
-          const cleanupTid = setTimeout(() => {
-            if (leaf.parentNode) leaf.parentNode.removeChild(leaf);
-          }, isLast ? 920 : 680);
-          timers.push(cleanupTid);
-        }, stepDelays[i]);
-        timers.push(tid);
-      }
-
-      const landTid = setTimeout(() => {
-        if (runId !== activeFlipRun) return;
+    const triggerReveal = () => {
+      const tid = setTimeout(() => {
+        if (destroyed) return;
         measureFx();
         stageEl.classList.add('landed');
         sectionEl.classList.add('revealed-date');
         spawnParticles();
-      }, 2180);
-      timers.push(landTid);
+      }, 220);
+      timers.push(tid);
     };
-
-    // Show September 2026 cleanly before scrolling into view
-    setBasePage(FLIP_MONTHS[0], false);
 
     if (viewportEl && 'IntersectionObserver' in window) {
       flipObs = new IntersectionObserver(
@@ -1470,7 +1451,7 @@
             if (entry.isIntersecting && !startedOnce) {
               startedOnce = true;
               flipObs.disconnect();
-              runFlipSequence();
+              triggerReveal();
             }
           });
         },
@@ -1479,15 +1460,9 @@
       flipObs.observe(stageEl);
     } else {
       startedOnce = true;
-      runFlipSequence();
+      triggerReveal();
     }
 
-    const onReplay = () => {
-      startedOnce = true;
-      runFlipSequence();
-      showRoyalToast('Replaying Royal Flip Calendar ✦');
-    };
-    replayBtn.addEventListener('click', onReplay);
     window.addEventListener('resize', measureFx);
 
     const onCvStateChange = (event) => {
@@ -1513,7 +1488,6 @@
         if (flipObs) flipObs.disconnect();
         if (rafId) cancelAnimationFrame(rafId);
         sectionEl.removeEventListener('contentvisibilityautostatechange', onCvStateChange);
-        replayBtn.removeEventListener('click', onReplay);
         window.removeEventListener('resize', measureFx);
       }
     };
@@ -1758,7 +1732,6 @@
       climaxTriggered = true;
       entranceEl.classList.add('climax');
       if (prefersReducedMotion()) return;
-      spawnRipple(sim.w * 0.5, sim.h * 0.48, Math.max(sim.w, sim.h) * 0.55, 1.05);
       for (let i = 0; i < 24; i++) {
         spawnGoldenParticle(
           sim.w * 0.5 + (Math.random() - 0.5) * 86,
@@ -1838,8 +1811,7 @@
 
       // Stage 1: Tap shockwaves + golden seam ignition + petal swirl
       if (!prefersReducedMotion()) {
-        spawnRipple(tapX, tapY, 155, 0.9);
-        spawnRipple(sim.w * 0.5, sim.h * 0.47, 195, 1.15);
+        spawnRipple(tapX, tapY, 120, 0.85);
 
         sim.streamActive = true;
         for (let i = 0; i < 20; i++) {
@@ -1860,8 +1832,8 @@
 
       // Stage 2 & 3: Majestic, weighted 60-120fps GPU 3D split-door swing -> golden bloom climax -> reveal
       const reduced = prefersReducedMotion();
-      climaxTimer = setTimeout(triggerClimax, reduced ? 160 : 1550);
-      fallbackTimer = setTimeout(completeDoorReveal, reduced ? 480 : 2600);
+      climaxTimer = setTimeout(triggerClimax, reduced ? 160 : 1300);
+      fallbackTimer = setTimeout(completeDoorReveal, reduced ? 480 : 2150);
     }
 
     function startLoop() {
@@ -2285,7 +2257,7 @@
               loading: 'eager',
               decoding: 'sync',
               src: ASSETS.mockup,
-              alt: 'Wedding Invitation Preview',
+              alt: '',
               'aria-hidden': 'true'
             })
           : null
@@ -2402,6 +2374,20 @@
       'aria-hidden': 'true'
     });
 
+    const toTitleCase = (s) =>
+      String(s)
+        .toLowerCase()
+        .replace(/(^|\s)([a-z])/g, (m, sp, ch) => sp + ch.toUpperCase());
+    const isDualCouple = String(cfg.hero.name1).includes(' & ') && String(cfg.hero.name2).includes(' & ');
+    const buildCoupleLine = (pair, order) => {
+      const [groom, bride] = String(pair).split(' & ');
+      return el('h1', { className: `hero-royal-name couple-line ${order} h-item` }, [
+        el('span', { className: 'couple-name', textContent: toTitleCase(groom) }),
+        el('span', { className: 'couple-amp', textContent: '&' }),
+        el('span', { className: 'couple-name', textContent: toTitleCase(bride) })
+      ]);
+    };
+
     const dateLines = String(cfg.hero.date).includes('\n')
       ? cfg.hero.date.split('\n').map((line) => el('span', { className: 'hero-date-line', textContent: line }))
       : [cfg.hero.date];
@@ -2468,17 +2454,27 @@
             el('p', { className: 'hero-subtitle eyebrow', textContent: cfg.hero.subtitle }),
             el('span', { className: 'pill-star', textContent: '✦', 'aria-hidden': 'true' })
           ]),
-          el('div', { className: 'hero-royal-title' }, [
-            el('h1', { className: 'hero-royal-name first h-item', textContent: cfg.hero.name1 }),
-            el('div', { className: 'hero-weds-wrap h-item' }, [
-              el('span', { className: 'weds-wing', 'aria-hidden': 'true' }),
-              el('span', { className: 'hero-weds-medallion' }, [
-                el('span', { className: 'hero-weds', textContent: cfg.hero.weds })
+          isDualCouple
+            ? el('div', { className: 'hero-royal-title dual' }, [
+                buildCoupleLine(cfg.hero.name1, 'first'),
+                el('div', { className: 'hero-weds-wrap dual h-item', 'aria-hidden': 'true' }, [
+                  el('span', { className: 'weds-wing' }),
+                  el('span', { className: 'hero-and', textContent: 'and' }),
+                  el('span', { className: 'weds-wing right' })
+                ]),
+                buildCoupleLine(cfg.hero.name2, 'second')
+              ])
+            : el('div', { className: 'hero-royal-title' }, [
+                el('h1', { className: 'hero-royal-name first h-item', textContent: cfg.hero.name1 }),
+                el('div', { className: 'hero-weds-wrap h-item' }, [
+                  el('span', { className: 'weds-wing', 'aria-hidden': 'true' }),
+                  el('span', { className: 'hero-weds-medallion' }, [
+                    el('span', { className: 'hero-weds', textContent: cfg.hero.weds })
+                  ]),
+                  el('span', { className: 'weds-wing right', 'aria-hidden': 'true' })
+                ]),
+                el('h1', { className: 'hero-royal-name second h-item', textContent: cfg.hero.name2 })
               ]),
-              el('span', { className: 'weds-wing right', 'aria-hidden': 'true' })
-            ]),
-            el('h1', { className: 'hero-royal-name second h-item', textContent: cfg.hero.name2 })
-          ]),
           el('div', { className: 'hero-details-plaque h-item' }, [
             el('p', { className: 'hero-date date' }, dateLines),
             el('div', { className: 'hero-plaque-sep', 'aria-hidden': 'true' }, [
@@ -2519,23 +2515,11 @@
 
     const calFxCanvas = el('canvas', { className: 'cal-fx-canvas', 'aria-hidden': 'true' });
     const calDeck = el('div', { className: 'royal-cal-deck' });
-    const calRings = el(
-      'div',
-      { className: 'royal-cal-rings', 'aria-hidden': 'true' },
-      Array.from({ length: 5 }, () => el('span', { className: 'cal-ring' }))
-    );
 
     const calStage = el('div', { className: 'royal-calendar-stage fade-in-up fade-delay-2' }, [
       el('div', { className: 'cal-spotlight', 'aria-hidden': 'true' }),
-      calRings,
       el('div', { className: 'royal-cal-stand' }, [calDeck])
     ]);
-
-    const calReplayBtn = el('button', {
-      type: 'button',
-      className: 'cal-replay-btn',
-      textContent: sd.replayLabel
-    });
 
     const bigDayReveal = el('div', { className: 'big-day-reveal' }, [
       el('span', { className: 'big-day-kicker', textContent: sd.bigDayKicker }),
@@ -2545,6 +2529,7 @@
 
     const calUpperStage = el('div', { className: 'cal-upper-stage' }, [
       calFxCanvas,
+      el('p', { className: 'save-date-eyebrow fade-in-up', textContent: '✦ MARK YOUR CALENDAR ✦' }),
       el('h2', { className: 'section-title fade-in-up', textContent: sd.title }),
       el('img', {
         className: 'divider fade-in-up fade-delay-1',
@@ -2555,19 +2540,15 @@
         decoding: 'async'
       }),
       calStage,
-      calReplayBtn,
       bigDayReveal
     ]);
 
     const countdownIntegratedPanel = el('div', { className: 'countdown-lanterns-section cal-integrated-countdown' }, [
-      el('img', {
-        className: 'countdown-garland-img fade-in-up',
-        src: ASSETS.countdownLanterns,
-        alt: '',
-        'aria-hidden': 'true',
-        loading: 'lazy',
-        decoding: 'async'
-      }),
+      el('div', { className: 'cal-couture-sep', 'aria-hidden': 'true' }, [
+        el('span'),
+        el('i'),
+        el('span')
+      ]),
       el('p', { className: 'countdown-eyebrow fade-in-up fade-delay-1', textContent: cb.eyebrow }),
       el('h2', { className: 'countdown-script-title fade-in-up fade-delay-2', textContent: cb.title }),
       el('p', { className: 'countdown-until fade-in-up fade-delay-2', textContent: cb.until }),
@@ -2581,7 +2562,6 @@
 
     const calendarCountdownEl = el('section', { className: 'save-date-section unified-cal-countdown' }, [
       calUpperStage,
-      buildCalArchSeam(),
       countdownIntegratedPanel
     ]);
 
@@ -3278,7 +3258,7 @@
         'data-band-theme': activeBandTheme
       },
       [
-        buildTornDivider('#eadec9', 'var(--story-band-top)', 'B', true),
+        buildTornDivider('var(--theme-cal-deep)', 'var(--story-band-top)', 'B', true),
         dearFamilyEl,
         el('div', { className: 'band-deep-sep', 'aria-hidden': 'true' }, [el('span')]),
         eveningsEl
@@ -3307,7 +3287,11 @@
       },
       [
         entranceEl,
-        buildTornDivider('var(--band-deep)', 'var(--theme-cal-top)', 'A', false),
+        el('div', { className: 'hero-to-dates-seam', 'aria-hidden': 'true' }, [
+          el('span'),
+          el('i'),
+          el('span')
+        ]),
         calendarCountdownEl,
         storyBandWrap,
         momentsBandWrap,
@@ -3461,7 +3445,7 @@
               loading: 'eager',
               decoding: 'sync',
               src: ASSETS.mockup,
-              alt: 'Wedding Invitation Preview',
+              alt: '',
               'aria-hidden': 'true'
             })
           : null
@@ -3483,7 +3467,6 @@
       calStage,
       calDeck,
       calFxCanvas,
-      calReplayBtn,
       sd.weekdays,
       sd.events,
       sd.dateFooter,
