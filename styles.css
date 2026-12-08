@@ -19,7 +19,7 @@ body{font-family:var(--font-manrope);background:#100608;overflow:hidden}
 .demo-viewport{background:var(--dark);-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;position:absolute;inset:0;overflow:hidden auto}
 .demo-frame,.demo-hint{display:none}
 @media (width>=760px){
-  :root{--device-h:clamp(600px,84dvh,768px)}
+  :root{--device-h:clamp(560px,79dvh,736px)}
   html{font-size:14.5px}
   body{scrollbar-width:thin;scrollbar-color:#b8925a4d #120609;overflow:hidden}
   body::-webkit-scrollbar{width:6px}
@@ -243,6 +243,69 @@ body{font-family:var(--font-manrope);background:#100608;overflow:hidden}
 .entrance.opening .palace-door-edge,.entrance.opening .palace-door-shade{opacity:1}
 .entrance.doors-open .palace-door-leaf,.entrance.revealed .palace-door-leaf{opacity:0}
 .entrance.revealed .palace-doors-3d{opacity:0;visibility:hidden}
+/* Concept Preview Switcher Bar */
+.concept-switcher-bar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:90;display:inline-flex;align-items:center;gap:4px;padding:4px 5px;border-radius:999px;background:rgba(16,5,9,.86);border:1px solid rgba(240,214,148,.42);box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,246,216,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.concept-pill{min-block-size:26px;padding:5px 10px;border-radius:999px;border:0;background:transparent;color:#e7d4b4;font-family:var(--font-manrope);font-size:.5rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:background .22s ease,color .22s ease,transform .35s var(--ease-spring-phys)}
+.concept-pill:hover{color:#fff8e6;background:rgba(244,218,146,.12)}
+.concept-pill:active{transform:scale(.94)}
+.concept-pill.active{background:linear-gradient(135deg,#fff5d4 0%,#f0ce7c 58%,#c99338 100%);color:#1c070c;box-shadow:0 2px 10px rgba(232,188,96,.38)}
+.concept-pill.replay-pill{padding:5px 8px;font-size:.66rem;border-left:1px solid rgba(228,206,158,.22);border-radius:0 999px 999px 0}
+@media (width>=760px){
+  .concept-switcher-bar{position:relative;top:auto;left:auto;transform:none;z-index:12;margin-bottom:2px}
+  .concept-pill{font-size:.54rem;padding:5px 12px}
+}
+/* Concept 1: Luxury Wax-Sealed Royal Envelope */
+.mode-envelope .doors-seam-glow{display:none}
+.mode-envelope .doors-seal-wrap{top:51.5%}
+.royal-env-backdrop{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(74% 58% at 50% 48%,#3a0d19 0%,#1d050c 52%,#0c0205 100%);transition:opacity .95s var(--ease-out-quart) 1.35s,visibility .95s ease 1.35s}
+.entrance.opening .royal-env-backdrop{opacity:0}
+.entrance.doors-open .royal-env-backdrop,.entrance.revealed .royal-env-backdrop{opacity:0;visibility:hidden}
+.royal-env-frame{position:absolute;inset:calc(18px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px));border:1px solid rgba(228,206,158,.18);border-radius:16px;pointer-events:none}
+.royal-env-stage{position:relative;width:min(82%,286px);aspect-ratio:1.36/1;perspective:1400px;transform:translateY(2%);transition:transform 1.35s var(--ease-out-expo) 1.45s,opacity 1.05s var(--ease-out-quart) 1.55s}
+.entrance.opening .royal-env-stage{transform:translateY(14%) scale(.96)}
+.entrance.doors-open .royal-env-stage,.entrance.revealed .royal-env-stage{opacity:0;transform:translateY(26%) scale(.92)}
+.royal-env-shadow{position:absolute;inset:12% 6% -12%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.78) 0%,rgba(0,0,0,0) 70%);filter:blur(10px);transition:opacity 1s ease}
+.royal-env-body{position:relative;width:100%;height:100%;border-radius:10px;background:linear-gradient(155deg,#4f1221 0%,#2e0812 58%,#1b040a 100%);border:1px solid rgba(244,218,146,.52);box-shadow:0 22px 48px rgba(0,0,0,.76),inset 0 0 0 4px rgba(244,218,146,.08);transform-style:preserve-3d}
+.royal-env-liner{position:absolute;inset:3px;border-radius:8px;background:radial-gradient(circle at 50% 30%,rgba(255,244,204,.24) 0%,rgba(196,144,54,.14) 55%,rgba(26,6,11,.94) 100%),repeating-linear-gradient(45deg,rgba(244,218,146,.09) 0 1px,transparent 1px 12px),repeating-linear-gradient(-45deg,rgba(244,218,146,.09) 0 1px,transparent 1px 12px);z-index:1}
+.royal-env-card{position:absolute;left:7%;right:7%;top:8%;bottom:8%;z-index:2;border-radius:8px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;background:radial-gradient(circle at 50% 25%,#fffaf0 0%,#f5ead6 68%,#e6d3b3 100%);border:1px solid rgba(196,148,66,.78);box-shadow:0 8px 26px rgba(0,0,0,.45),inset 0 0 0 4px rgba(184,146,90,.16);transform:translate3d(0,0,0) scale(.96);transition:transform 1.55s cubic-bezier(.22,.82,.22,1) .72s,box-shadow 1.2s ease .72s}
+.entrance.opening .royal-env-card{transform:translate3d(0,-72%,36px) scale(1.08);box-shadow:0 24px 48px rgba(0,0,0,.62),0 0 38px rgba(246,214,132,.48)}
+.env-card-border{position:absolute;inset:6px;border:1px solid rgba(184,146,90,.42);border-radius:5px;pointer-events:none}
+.env-card-kicker{font-family:var(--font-manrope);font-size:.42rem;font-weight:700;letter-spacing:.26em;color:#8a5e22}
+.env-card-title{font-family:var(--font-display);font-size:1.05rem;font-weight:700;letter-spacing:.1em;color:#4a101b;line-height:1.1}
+.env-card-sep{width:44px;height:1px;background:linear-gradient(90deg,transparent,#c4923e,transparent)}
+.env-card-date{font-family:var(--font-manrope);font-size:.44rem;font-weight:600;letter-spacing:.16em;color:#6c4c34}
+.royal-env-pocket{position:absolute;inset:0;z-index:3;border-radius:10px;background:linear-gradient(180deg,#44101d 0%,#290710 62%,#1b040a 100%);clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);box-shadow:inset 0 -1px 0 rgba(244,218,146,.42)}
+.royal-env-pocket:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,242,202,.18) 0%,transparent 48%,rgba(255,242,202,.12) 100%);pointer-events:none}
+.royal-env-flap-wrap{position:absolute;top:0;left:0;right:0;height:60%;z-index:4;transform-origin:50% 0%;transform-style:preserve-3d;transition:transform 1.25s cubic-bezier(.26,.06,.18,1) .14s,z-index 0s linear .58s}
+.entrance.opening .royal-env-flap-wrap{transform:rotateX(174deg);z-index:1}
+.royal-env-flap{width:100%;height:100%;background:linear-gradient(180deg,#5b1526 0%,#3a0b17 72%,#290610 100%);clip-path:polygon(0 0,100% 0,50% 100%);border-top:1px solid rgba(248,226,166,.65);filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+/* Concept 2: Volumetric Mughal Jharokha Gate */
+.jharokha-stage{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;transition:opacity .95s var(--ease-out-quart),visibility .95s ease}
+.entrance.revealed .jharokha-stage{opacity:0;visibility:hidden}
+.jharokha-rays{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.16;transition:opacity 1.6s var(--ease-out-quart) .2s,transform 2.2s var(--ease-out-expo) .2s}
+.entrance.opening .jharokha-rays{opacity:.92;transform:scale(1.18)}
+.entrance.revealed .jharokha-rays{opacity:0}
+.j-ray{position:absolute;top:-10%;left:50%;width:18%;height:130%;transform-origin:50% 0%;mix-blend-mode:screen;background:linear-gradient(180deg,rgba(255,242,196,.68) 0%,rgba(238,186,86,.26) 48%,transparent 88%);filter:blur(8px)}
+.j-ray.r1{transform:translateX(-50%) rotate(-24deg)}
+.j-ray.r2{transform:translateX(-50%) rotate(-8deg)}
+.j-ray.r3{transform:translateX(-50%) rotate(8deg)}
+.j-ray.r4{transform:translateX(-50%) rotate(24deg)}
+.jharokha-doors{z-index:2}
+.jharokha-arch-fg{position:absolute;inset:0;z-index:4;pointer-events:none;transform-origin:50% 48%;transition:transform 2.35s cubic-bezier(.24,.06,.18,1) .28s,opacity 1.15s var(--ease-out-quart) 1.55s;will-change:transform,opacity}
+.entrance.opening .jharokha-arch-fg{transform:scale(1.44);opacity:0}
+.jharokha-arch-svg{width:100%;height:100%;display:block}
+.jharokha-lantern{position:absolute;top:12.5%;width:30px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0%;animation:jharokhaSway 4.8s ease-in-out infinite alternate}
+.jharokha-lantern.left{left:12%}
+.jharokha-lantern.right{right:12%;animation-delay:-2.1s}
+@keyframes jharokhaSway{0%{transform:rotate(-3.2deg)}100%{transform:rotate(3.2deg)}}
+.lantern-chain{width:1px;height:28px;background:linear-gradient(180deg,rgba(244,218,146,.2),#f2d286)}
+.lantern-svg{width:26px;height:auto;position:relative;z-index:2;filter:drop-shadow(0 0 8px rgba(255,222,128,.65))}
+.lantern-halo{position:absolute;top:40px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,rgba(255,228,148,.52) 0%,rgba(232,162,56,.16) 45%,transparent 72%);mix-blend-mode:screen;animation:knockerPulse 3.4s ease-in-out infinite}
+/* Concept 3: Bespoke High-Art Illustrated Palace Doors */
+.palace-door-highart-img{position:absolute;top:0;width:200%;max-width:none;height:100%;object-fit:cover;object-position:center;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;filter:brightness(.96) contrast(1.04) saturate(1.06)}
+.palace-door-leaf.left .palace-door-highart-img{left:0}
+.palace-door-leaf.right .palace-door-highart-img{left:-100%}
+.highart-leaf .palace-door-edge{width:4px;opacity:.55}
 .palace-video-scrim{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(12,3,6,.92) 0%,rgba(12,3,6,.68) 14%,rgba(14,4,7,.1) 34%,rgba(14,4,7,.14) 68%,rgba(12,4,6,.9) 100%);transition:opacity 1.85s var(--ease-out-quart)}
 .entrance.opening .palace-video-scrim{opacity:.24}
 .entrance.revealed .palace-video-scrim{opacity:.08}

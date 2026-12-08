@@ -11,6 +11,7 @@
     night: assetUrl('assets/hero-badshahi.webp'),
     nightSoft: assetUrl('assets/haveli-night-soft.webp'),
     duaBg: assetUrl('assets/dua-quran.webp'),
+    highArtDoors: assetUrl('assets/royal-highart-doors.jpg'),
     countdownLanterns: assetUrl('assets/countdown-lanterns.svg'),
     hanging: assetUrl('assets/haveli-hanging.webp'),
     divider: assetUrl('assets/haveli-divider.svg'),
@@ -891,8 +892,17 @@
     };
   }
 
+  const detectInitialGate = () => {
+    try {
+      const p = new URLSearchParams(window.location.search).get('gate');
+      if (p === 'envelope' || p === 'jharokha' || p === 'highart') return p;
+    } catch {}
+    return 'envelope';
+  };
+
   const state = {
     inviteCode: detectInviteCode(),
+    entranceMode: detectInitialGate(),
     isPlaying: true,
     isOpening: false,
     isAwake: false,
@@ -1857,10 +1867,13 @@
         }
       }
 
-      // Stage 2 & 3: Majestic, weighted 60-120fps GPU 3D split-door swing -> golden bloom climax -> reveal
+      // Stage 2 & 3: Concept-tailored silky 60-120fps choreography -> golden bloom climax -> reveal
       const reduced = prefersReducedMotion();
-      climaxTimer = setTimeout(triggerClimax, reduced ? 160 : 1550);
-      fallbackTimer = setTimeout(completeDoorReveal, reduced ? 480 : 2550);
+      const mode = state.entranceMode || 'envelope';
+      const climaxMs = reduced ? 160 : mode === 'envelope' ? 1650 : mode === 'jharokha' ? 1600 : 1550;
+      const revealMs = reduced ? 480 : mode === 'envelope' ? 2750 : mode === 'jharokha' ? 2700 : 2600;
+      climaxTimer = setTimeout(triggerClimax, climaxMs);
+      fallbackTimer = setTimeout(completeDoorReveal, revealMs);
     }
 
     function startLoop() {
@@ -2281,8 +2294,8 @@
         isDesktopViewport()
           ? el('img', {
               className: 'demo-frame',
-              loading: 'lazy',
-              decoding: 'async',
+              loading: 'eager',
+              decoding: 'sync',
               src: ASSETS.mockup,
               alt: 'Wedding Invitation Preview',
               'aria-hidden': 'true'
@@ -2569,10 +2582,153 @@
         el('span', { className: 'palace-door-shade', 'aria-hidden': 'true' })
       ]);
 
-    const doors3dEl = el('div', { className: 'palace-doors-3d', id: 'palaceDoors3D', 'aria-hidden': 'true' }, [
-      buildDoorLeaf('left'),
-      buildDoorLeaf('right')
-    ]);
+    const buildHighArtLeaf = (side) =>
+      el('div', { className: `palace-door-leaf ${side} highart-leaf` }, [
+        el('img', {
+          className: 'palace-door-highart-img',
+          src: ASSETS.highArtDoors,
+          alt: '',
+          loading: 'eager',
+          decoding: 'async',
+          fetchpriority: 'high',
+          draggable: 'false'
+        }),
+        el('span', { className: 'palace-door-edge', 'aria-hidden': 'true' }),
+        el('span', { className: 'palace-door-shade', 'aria-hidden': 'true' })
+      ]);
+
+    const buildJharokhaArchSvg = () =>
+      svgEl(
+        'svg',
+        {
+          className: 'jharokha-arch-svg',
+          viewBox: '0 0 360 720',
+          preserveAspectRatio: 'none',
+          'aria-hidden': 'true'
+        },
+        [
+          svgEl('defs', {}, [
+            svgEl('linearGradient', { id: 'jh_gold', x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, [
+              svgEl('stop', { offset: '0%', 'stop-color': '#fff5cf' }),
+              svgEl('stop', { offset: '45%', 'stop-color': '#e2b85f' }),
+              svgEl('stop', { offset: '100%', 'stop-color': '#9b6b23' })
+            ]),
+            svgEl('linearGradient', { id: 'jh_stone', x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, [
+              svgEl('stop', { offset: '0%', 'stop-color': '#180509' }),
+              svgEl('stop', { offset: '100%', 'stop-color': '#0b0204' })
+            ])
+          ]),
+          // Outer scalloped Mughal Jharokha frame cutout (left pillar, top cusped arch, right pillar)
+          svgEl('path', {
+            d: 'M0 0 H360 V720 H334 V196 C334 148, 304 128, 272 114 C236 98, 206 72, 180 54 C154 72, 124 98, 88 114 C56 128, 26 148, 26 196 V720 H0 Z',
+            fill: 'url(#jh_stone)',
+            'fill-opacity': '0.94'
+          }),
+          // Luminous gilded arch inner trim
+          svgEl('path', {
+            d: 'M26 720 V196 C26 148, 56 128, 88 114 C124 98, 154 72, 180 54 C206 72, 236 98, 272 114 C304 128, 334 148, 334 196 V720',
+            fill: 'none',
+            stroke: 'url(#jh_gold)',
+            'stroke-width': '2.4'
+          }),
+          svgEl('path', {
+            d: 'M18 720 V192 C18 140, 50 119, 84 105 C120 90, 150 64, 180 44 C210 64, 240 90, 276 105 C310 119, 342 140, 342 192 V720',
+            fill: 'none',
+            stroke: '#f5dfa2',
+            'stroke-width': '0.85',
+            'stroke-opacity': '0.48',
+            'stroke-dasharray': '4 4'
+          }),
+          // Crown finial star at apex of Jharokha arch
+          svgEl('polygon', {
+            points: '180,32 184,42 194,46 184,50 180,60 176,50 166,46 176,42',
+            fill: 'url(#jh_gold)'
+          })
+        ]
+      );
+
+    const buildHangingLantern = (side) =>
+      el('div', { className: `jharokha-lantern ${side}`, 'aria-hidden': 'true' }, [
+        el('span', { className: 'lantern-chain' }),
+        el('span', { className: 'lantern-halo' }),
+        svgEl(
+          'svg',
+          { className: 'lantern-svg', viewBox: '0 0 40 68', fill: 'none' },
+          [
+            svgEl('path', {
+              d: 'M20 2 L24 10 H16 Z M12 10 H28 L31 18 H9 Z M11 18 H29 L26 48 H14 Z M14 48 H26 L20 62 Z',
+              fill: 'rgba(26, 7, 11, 0.92)',
+              stroke: '#f0ce7c',
+              'stroke-width': '1.4'
+            }),
+            svgEl('ellipse', {
+              cx: '20',
+              cy: '33',
+              rx: '5.5',
+              ry: '10',
+              fill: '#ffe9a3',
+              'fill-opacity': '0.88'
+            })
+          ]
+        )
+      ]);
+
+    const buildEnvelopeStage = () =>
+      el('div', { className: 'royal-env-backdrop', 'aria-hidden': 'true' }, [
+        el('div', { className: 'royal-env-frame' }, [
+          el('span', { className: 'hf-corner tl' }),
+          el('span', { className: 'hf-corner tr' }),
+          el('span', { className: 'hf-corner bl' }),
+          el('span', { className: 'hf-corner br' })
+        ]),
+        el('div', { className: 'royal-env-stage' }, [
+          el('div', { className: 'royal-env-shadow' }),
+          el('div', { className: 'royal-env-body' }, [
+            el('div', { className: 'royal-env-liner' }),
+            el('div', { className: 'royal-env-card' }, [
+              el('span', { className: 'env-card-border' }),
+              el('span', { className: 'env-card-kicker', textContent: 'ROYAL INVITATION' }),
+              el('span', { className: 'env-card-title', textContent: cfg.hero.doorsBrand }),
+              el('span', { className: 'env-card-sep' }),
+              el('span', { className: 'env-card-date', textContent: cfg.hero.date })
+            ]),
+            el('div', { className: 'royal-env-pocket' }),
+            el('div', { className: 'royal-env-flap-wrap' }, [
+              el('div', { className: 'royal-env-flap' })
+            ])
+          ])
+        ])
+      ]);
+
+    const activeMode = state.entranceMode || 'envelope';
+    let entranceVisualEl = null;
+
+    if (activeMode === 'envelope') {
+      entranceVisualEl = buildEnvelopeStage();
+    } else if (activeMode === 'jharokha') {
+      entranceVisualEl = el('div', { className: 'jharokha-stage', 'aria-hidden': 'true' }, [
+        el('div', { className: 'jharokha-rays' }, [
+          el('span', { className: 'j-ray r1' }),
+          el('span', { className: 'j-ray r2' }),
+          el('span', { className: 'j-ray r3' }),
+          el('span', { className: 'j-ray r4' })
+        ]),
+        el('div', { className: 'palace-doors-3d jharokha-doors', id: 'palaceDoors3D' }, [
+          buildDoorLeaf('left'),
+          buildDoorLeaf('right')
+        ]),
+        el('div', { className: 'jharokha-arch-fg' }, [
+          buildJharokhaArchSvg(),
+          buildHangingLantern('left'),
+          buildHangingLantern('right')
+        ])
+      ]);
+    } else {
+      entranceVisualEl = el('div', { className: 'palace-doors-3d highart-doors', id: 'palaceDoors3D', 'aria-hidden': 'true' }, [
+        buildHighArtLeaf('left'),
+        buildHighArtLeaf('right')
+      ]);
+    }
 
     const triggerBtn = el('button', {
       className: 'palace-doors-trigger',
@@ -2610,10 +2766,18 @@
         ]),
         el('div', { className: 'doors-prompt-box' }, [
           el('div', { className: 'doors-prompt-orn' }, [el('span'), el('i'), el('span')]),
-          el('p', { className: 'doors-prompt-line', textContent: cfg.hero.doorsPromptLine }),
+          el('p', {
+            className: 'doors-prompt-line',
+            textContent:
+              activeMode === 'envelope'
+                ? 'Your personal royal invitation awaits inside'
+                : cfg.hero.doorsPromptLine
+          }),
           el('span', { className: 'doors-prompt-cta' }, [
             el('span', { className: 'cta-star', textContent: '✦' }),
-            el('span', { textContent: cfg.hero.doorsPromptCta }),
+            el('span', {
+              textContent: activeMode === 'envelope' ? 'TAP THE SEAL TO OPEN' : cfg.hero.doorsPromptCta
+            }),
             el('span', { className: 'cta-star', textContent: '✦' })
           ])
         ])
@@ -2658,7 +2822,7 @@
     const entranceEl = el(
       'section',
       {
-        className: `entrance ${state.isOpening ? 'opening' : ''} ${state.isAwake ? 'awake' : ''} ${state.doorsOpen ? 'doors-open' : ''} ${state.isRevealed ? 'revealed' : ''}`,
+        className: `entrance mode-${activeMode} ${state.isOpening ? 'opening' : ''} ${state.isAwake ? 'awake' : ''} ${state.doorsOpen ? 'doors-open' : ''} ${state.isRevealed ? 'revealed' : ''}`,
         id: 'entrance'
       },
       [
@@ -2673,7 +2837,7 @@
         }),
         buildHeroLightingLayer(),
         el('div', { className: 'hero-vignette', 'aria-hidden': 'true' }),
-        doors3dEl,
+        entranceVisualEl,
         el('div', { className: 'palace-video-scrim', 'aria-hidden': 'true' }),
         el('div', { className: 'palace-light-wash', 'aria-hidden': 'true' }),
         el('div', { className: 'palace-bloom-flash', 'aria-hidden': 'true' }),
@@ -3670,7 +3834,50 @@
       el('span', { className: 'hint-star', textContent: '✦', 'aria-hidden': 'true' })
     ];
 
+    const switchEntranceConcept = (modeKey) => {
+      state.entranceMode = modeKey;
+      state.isOpening = false;
+      state.isAwake = false;
+      state.doorsOpen = false;
+      state.isRevealed = false;
+      renderCardContent();
+      showRoyalToast(
+        modeKey === 'envelope'
+          ? 'Concept 1 · Royal Wax-Sealed Envelope'
+          : modeKey === 'jharokha'
+          ? 'Concept 2 · Volumetric Mughal Jharokha Gate'
+          : 'Concept 3 · Bespoke High-Art Palace Doors'
+      );
+    };
+
+    const conceptBar = el(
+      'div',
+      { className: 'concept-switcher-bar', role: 'group', 'aria-label': 'Entrance design preview switcher' },
+      [
+        ...[
+          { key: 'envelope', label: '1 · Envelope' },
+          { key: 'jharokha', label: '2 · Jharokha' },
+          { key: 'highart', label: '3 · High-Art' }
+        ].map((item) =>
+          el('button', {
+            type: 'button',
+            className: `concept-pill${activeMode === item.key ? ' active' : ''}`,
+            textContent: item.label,
+            onClick: () => switchEntranceConcept(item.key)
+          })
+        ),
+        el('button', {
+          type: 'button',
+          className: 'concept-pill replay-pill',
+          title: 'Replay current entrance',
+          textContent: '↺',
+          onClick: () => switchEntranceConcept(activeMode)
+        })
+      ]
+    );
+
     const stage = el('div', { className: 'demo-stage', 'data-stage-theme': activeBandTheme }, [
+      conceptBar,
       el('div', { className: 'demo-device' }, [
         el('div', { className: 'demo-screen', id: 'screen', 'data-theme': cfg.primaryTheme }, [
           progressBar,
@@ -3682,8 +3889,8 @@
         isDesktopViewport()
           ? el('img', {
               className: 'demo-frame',
-              loading: 'lazy',
-              decoding: 'async',
+              loading: 'eager',
+              decoding: 'sync',
               src: ASSETS.mockup,
               alt: 'Wedding Invitation Preview',
               'aria-hidden': 'true'
