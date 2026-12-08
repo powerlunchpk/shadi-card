@@ -121,34 +121,45 @@
     img.src = url;
   }
 
-  let threeLoadPromise = null;
-  function loadScriptOnce(src) {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = src;
-      s.async = true;
-      s.onload = resolve;
-      s.onerror = reject;
-      document.head.appendChild(s);
-    });
-  }
+  const CANVAS_THEME_PALETTES = {
+    mehndi: {
+      embers: ['#FFF5C2', '#F7C954', '#F2A93B', '#56D89E'],
+      petals: [
+        { fill: '#F5AA36', edge: '#FFD882' },
+        { fill: '#EB8420', edge: '#F7C25D' },
+        { fill: '#FFF5DC', edge: '#F0DCB0' }
+      ]
+    },
+    baraat: {
+      embers: ['#FFF7DC', '#F5D682', '#E8B24D', '#F08C98'],
+      petals: [
+        { fill: '#D9485B', edge: '#F4A8B0' },
+        { fill: '#F4A8B0', edge: '#FFF3DB' },
+        { fill: '#F2C972', edge: '#FFF7DC' }
+      ]
+    },
+    walima: {
+      embers: ['#FFFFFF', '#F7E7BE', '#C9E1FF', '#DFC17C'],
+      petals: [
+        { fill: '#FFF7E6', edge: '#E8D5AD' },
+        { fill: '#D8E8FF', edge: '#FFFFFF' },
+        { fill: '#F3DFBA', edge: '#FFF7E6' }
+      ]
+    },
+    royal: {
+      embers: ['#FFF7DC', '#F5DFA2', '#E4CE9E', '#D5A956'],
+      petals: [
+        { fill: '#F4A938', edge: '#FFD882' },
+        { fill: '#E88A24', edge: '#F7C25D' },
+        { fill: '#FFF4DC', edge: '#F0DCB0' }
+      ]
+    }
+  };
 
-  function loadThreeFxAsync() {
-    if (window.RoyalThreeFX?.createHeroScene) return Promise.resolve(true);
-    if (threeLoadPromise) return threeLoadPromise;
-    threeLoadPromise = (window.THREE
-      ? Promise.resolve()
-      : loadScriptOnce('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js')
-    )
-      .then(() => loadScriptOnce(assetUrl('three-fx.js')))
-      .then(() => {
-        if (doorController?.attachThree) doorController.attachThree();
-        if (flipController?.attachThree) flipController.attachThree();
-        return true;
-      })
-      .catch(() => false);
-    return threeLoadPromise;
-  }
+  const prefersReducedMotion = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let deferredWarmupStarted = false;
   function runIdleDeferredPrefetch() {
@@ -1293,16 +1304,13 @@
     let currentCanvas = fxCanvas;
     let currentTheme = initialTheme;
     let destroyed = false;
-    let threeCal = window.RoyalThreeFX?.createCalendarScene
-      ? window.RoyalThreeFX.createCalendarScene(currentCanvas, upperEl, currentTheme)
-      : null;
 
-    const palette = ['#FFF6D6', '#F4DA92', '#E4CE9E', '#D5A956'];
+    let palette = (CANVAS_THEME_PALETTES[currentTheme] || CANVAS_THEME_PALETTES.royal).embers;
     let ctx = null;
     const fx = {
       w: 0,
       h: 0,
-      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      dpr: Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 1.5),
       particles: [],
       running: false,
       elapsed: 0,
@@ -1310,13 +1318,13 @@
     };
 
     const ensure2DContext = () => {
-      if (threeCal || ctx) return ctx;
+      if (ctx) return ctx;
       ctx = currentCanvas.getContext('2d');
       return ctx;
     };
 
     const measureFx = () => {
-      if (threeCal || !ctx) return;
+      if (!ctx) return;
       const r = upperEl.getBoundingClientRect();
       fx.w = r.width || 340;
       fx.h = r.height || 420;
@@ -1326,10 +1334,7 @@
     };
 
     const spawnParticles = () => {
-      if (threeCal) {
-        threeCal.burst();
-        return;
-      }
+      if (prefersReducedMotion()) return;
       if (!ensure2DContext()) return;
       measureFx();
       fx.particles = [];
@@ -1486,25 +1491,21 @@
     replayBtn.addEventListener('click', onReplay);
     window.addEventListener('resize', measureFx);
 
+    const onCvStateChange = (event) => {
+      if (event.skipped) {
+        fx.running = false;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+    };
+    sectionEl.addEventListener('contentvisibilityautostatechange', onCvStateChange);
+
     flipController = {
       setTheme(themeKey) {
         currentTheme = themeKey;
-        if (threeCal) threeCal.setTheme(themeKey);
-      },
-      attachThree() {
-        if (destroyed || threeCal || !window.RoyalThreeFX?.createCalendarScene) return;
-        if (ctx) {
-          fx.running = false;
-          if (rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
-          }
-          const freshCanvas = el('canvas', { className: 'cal-fx-canvas', 'aria-hidden': 'true' });
-          if (currentCanvas.parentNode) currentCanvas.replaceWith(freshCanvas);
-          currentCanvas = freshCanvas;
-          ctx = null;
-        }
-        threeCal = window.RoyalThreeFX.createCalendarScene(currentCanvas, upperEl, currentTheme);
+        palette = (CANVAS_THEME_PALETTES[themeKey] || CANVAS_THEME_PALETTES.royal).embers;
       },
       destroy() {
         destroyed = true;
@@ -1512,7 +1513,7 @@
         clearAllTimers();
         if (flipObs) flipObs.disconnect();
         if (rafId) cancelAnimationFrame(rafId);
-        if (threeCal) threeCal.destroy();
+        sectionEl.removeEventListener('contentvisibilityautostatechange', onCvStateChange);
         replayBtn.removeEventListener('click', onReplay);
         window.removeEventListener('resize', measureFx);
       }
@@ -1636,29 +1637,22 @@
     ]);
   }
 
-  // Royal Palace Doors Video Playback & Three.js 3D Courtyard Atmosphere
+  // Royal Palace Doors Video Playback & Lightweight 2D Courtyard Atmosphere
   let doorController = null;
   function initPalaceDoors(entranceEl, videoEl, triggerBtn, fxCanvas, initialTheme) {
     if (doorController) doorController.destroy();
 
     let currentCanvas = fxCanvas;
     let currentTheme = initialTheme;
-    let threeHero = window.RoyalThreeFX?.createHeroScene
-      ? window.RoyalThreeFX.createHeroScene(currentCanvas, entranceEl, viewportEl, currentTheme)
-      : null;
-    if (threeHero && state.isRevealed) threeHero.setRevealed(true);
-
-    const goldPalette = ['#FFF7DC', '#F5DFA2', '#E4CE9E', '#D5A956'];
-    const petalPalette = [
-      { fill: '#F4A938', edge: '#FFD882' },
-      { fill: '#E88A24', edge: '#F7C25D' },
-      { fill: '#FFF4DC', edge: '#F0DCB0' }
-    ];
-    let ctx = threeHero ? null : currentCanvas.getContext('2d');
+    let activePalette = CANVAS_THEME_PALETTES[currentTheme] || CANVAS_THEME_PALETTES.royal;
+    let goldPalette = activePalette.embers;
+    let petalPalette = activePalette.petals;
+    let ctx = currentCanvas.getContext('2d');
+    let cachedRect = null;
     const sim = {
       w: 0,
       h: 0,
-      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      dpr: Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 1.5),
       particles: [],
       petals: [],
       ripples: [],
@@ -1701,10 +1695,11 @@
     }
 
     function measure() {
-      sim.w = entranceEl.clientWidth || 360;
-      sim.h = entranceEl.clientHeight || 720;
-      if (threeHero || !ctx) return;
-      sim.dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
+      cachedRect = entranceEl.getBoundingClientRect();
+      sim.w = cachedRect.width || entranceEl.clientWidth || 360;
+      sim.h = cachedRect.height || entranceEl.clientHeight || 720;
+      if (!ctx) return;
+      sim.dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 1.5);
       currentCanvas.width = sim.w * sim.dpr;
       currentCanvas.height = sim.h * sim.dpr;
       initStars();
@@ -1763,10 +1758,7 @@
       if (climaxTriggered || revealedTriggered) return;
       climaxTriggered = true;
       entranceEl.classList.add('climax');
-      if (threeHero) {
-        threeHero.triggerClimax();
-        return;
-      }
+      if (prefersReducedMotion()) return;
       spawnRipple(sim.w * 0.5, sim.h * 0.48, Math.max(sim.w, sim.h) * 0.55, 1.05);
       for (let i = 0; i < 24; i++) {
         spawnGoldenParticle(
@@ -1782,7 +1774,7 @@
     }
 
     measure();
-    if (!threeHero) {
+    if (!prefersReducedMotion()) {
       for (let i = 0; i < 16; i++) {
         spawnGoldenParticle(Math.random() * sim.w, Math.random() * sim.h, 0.35);
       }
@@ -1816,9 +1808,7 @@
       triggerIgniteAudio();
       updateControlsUI();
 
-      if (threeHero) {
-        threeHero.triggerRevealBurst();
-      } else {
+      if (!prefersReducedMotion()) {
         for (let i = 0; i < 34; i++) {
           spawnGoldenParticle(
             sim.w * 0.5 + (Math.random() - 0.5) * 74,
@@ -1851,11 +1841,7 @@
       const tapY = hasCoords ? tapEvent.clientY - rect.top : sim.h * 0.47;
 
       // Stage 1: Tap shockwaves + golden seam ignition + petal swirl
-      if (threeHero) {
-        const nx = (tapX / Math.max(sim.w, 1) - 0.5) * 2;
-        const ny = -(tapY / Math.max(sim.h, 1) - 0.5) * 2;
-        threeHero.triggerOpenPortal(nx, ny);
-      } else {
+      if (!prefersReducedMotion()) {
         spawnRipple(tapX, tapY, 155, 0.9);
         spawnRipple(sim.w * 0.5, sim.h * 0.47, 195, 1.15);
 
@@ -2160,17 +2146,14 @@
     let lastTrailTs = 0;
     const onPointerMove = (e) => {
       if (!state.isRevealed) return;
-      const rect = entranceEl.getBoundingClientRect();
+      const rect = cachedRect || entranceEl.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
       const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
       sim.targetPx = nx;
       sim.targetPy = ny;
-      if (threeHero) {
-        threeHero.setPointer(nx, ny);
-        return;
-      }
 
+      if (prefersReducedMotion()) return;
       const now = performance.now();
       if (now - lastTrailTs > 90 && sim.particles.length < 44) {
         lastTrailTs = now;
@@ -2181,21 +2164,14 @@
     const onPointerLeave = () => {
       sim.targetPx = 0;
       sim.targetPy = 0;
-      if (threeHero) threeHero.setPointer(0, 0);
     };
 
     const onCourtyardTap = (e) => {
-      if (!state.isRevealed) return;
+      if (!state.isRevealed || prefersReducedMotion()) return;
       if (e.target && e.target.closest && e.target.closest('button')) return;
-      const rect = entranceEl.getBoundingClientRect();
+      const rect = cachedRect || entranceEl.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      if (threeHero) {
-        const nx = (x / Math.max(rect.width, 1) - 0.5) * 2;
-        const ny = -(y / Math.max(rect.height, 1) - 0.5) * 2;
-        threeHero.triggerTapSparkle(nx, ny);
-        return;
-      }
       for (let i = 0; i < 8; i++) {
         spawnGoldenParticle(x + (Math.random() - 0.5) * 14, y + (Math.random() - 0.5) * 14, 0.7, true);
       }
@@ -2236,26 +2212,14 @@
     };
 
     document.addEventListener('visibilitychange', onDocVisibility);
-    startLoop();
+    if (!prefersReducedMotion()) startLoop();
 
     doorController = {
       setTheme(themeKey) {
         currentTheme = themeKey;
-        if (threeHero) threeHero.setTheme(themeKey);
-      },
-      attachThree() {
-        if (sim.destroyed || threeHero || !window.RoyalThreeFX?.createHeroScene) return;
-        const freshCanvas = el('canvas', { id: 'fx', 'aria-hidden': 'true' });
-        if (currentCanvas.parentNode) currentCanvas.replaceWith(freshCanvas);
-        const created = window.RoyalThreeFX.createHeroScene(freshCanvas, entranceEl, viewportEl, currentTheme);
-        if (created) {
-          currentCanvas = freshCanvas;
-          ctx = null;
-          threeHero = created;
-          if (state.isRevealed) threeHero.setRevealed(true);
-        } else {
-          freshCanvas.replaceWith(currentCanvas);
-        }
+        activePalette = CANVAS_THEME_PALETTES[themeKey] || CANVAS_THEME_PALETTES.royal;
+        goldPalette = activePalette.embers;
+        petalPalette = activePalette.petals;
       },
       destroy() {
         sim.destroyed = true;
@@ -2263,7 +2227,6 @@
         if (fallbackTimer) clearTimeout(fallbackTimer);
         if (climaxTimer) clearTimeout(climaxTimer);
         if (visObs) visObs.disconnect();
-        if (threeHero) threeHero.destroy();
         document.removeEventListener('visibilitychange', onDocVisibility);
         entranceEl.removeEventListener('pointermove', onPointerMove);
         entranceEl.removeEventListener('pointerleave', onPointerLeave);
@@ -3448,16 +3411,7 @@
     // 1. Prioritize the courtyard background right behind the doors
     prefetchImage(ASSETS.night, true);
 
-    // 2. Defer Three.js 3D atmosphere until right after first paint so doors appear instantaneously
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          loadThreeFxAsync();
-        }, 60);
-      });
-    });
-
-    // 3. Warm up audio quietly once the doors video buffers (or after 650ms) so music starts seamlessly on open
+    // 2. Warm up audio quietly once the doors video buffers (or after 650ms) so music starts seamlessly on open
     const warmAudio = () => {
       if (audioEl && audioEl.preload === 'none') {
         audioEl.preload = 'auto';

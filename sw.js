@@ -1,5 +1,5 @@
-const CACHE_SHELL = 'im-shadi-shell-v13';
-const CACHE_ASSETS = 'im-shadi-assets-v13';
+const CACHE_SHELL = 'im-shadi-shell-v14';
+const CACHE_ASSETS = 'im-shadi-assets-v14';
 const VALID_CACHES = [CACHE_SHELL, CACHE_ASSETS];
 
 const CORE_ASSETS = [
@@ -41,8 +41,7 @@ self.addEventListener('fetch', (event) => {
   const isSameOriginAsset = url.origin === self.location.origin && url.pathname.startsWith('/assets/');
   const isFontOrCdn =
     url.hostname === 'fonts.googleapis.com' ||
-    url.hostname === 'fonts.gstatic.com' ||
-    url.hostname === 'cdn.jsdelivr.net';
+    url.hostname === 'fonts.gstatic.com';
 
   if (isSameOriginAsset || isFontOrCdn) {
     event.respondWith(
@@ -61,7 +60,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for same-origin HTML/CSS/JS shell
+  // Network-first for HTML document navigations (fresh shell when online, instant offline fallback)
+  if (url.origin === self.location.origin && req.mode === 'navigate') {
+    event.respondWith(
+      caches.open(CACHE_SHELL).then((cache) =>
+        fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              cache.put(req, res.clone()).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => cache.match(req).then((hit) => hit || cache.match('/')))
+      )
+    );
+    return;
+  }
+
+  // Stale-while-revalidate for same-origin CSS/JS shell
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.open(CACHE_SHELL).then((cache) =>
