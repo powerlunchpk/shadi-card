@@ -269,9 +269,9 @@
       countdownUntil: 'UNTIL BARAAT · JANUARY 15, 2027',
       isoStart: '2027-01-15T19:00:00+05:00',
       timing: '7:00 PM – 10:00 PM',
-      venueName: 'Ibrahim Banquets',
-      venueShort: 'Ibrahim Banquets, Lahore',
-      venueAddr: 'Canal Bank Road, Nazir Garden Society, Lahore',
+      venueName: 'Nawab Palace Marquee',
+      venueShort: 'Nawab Palace Marquee, Lahore',
+      venueAddr: '295 A Canal Road, Nawabpura, Lahore',
       mapUrl: 'https://share.google/FpVvftIPHra6eTKln',
       tagline: 'Celebrating the Baraat of Muhammad Khizer & Mishal',
       dressNote: '',
@@ -289,8 +289,8 @@
       calendarEvent: {
         summary: 'Muhammad Khizer & Mishal - Baraat Ceremony',
         description:
-          'Mr. and Mrs. Tariq Hameed cordially invite you to celebrate the Baraat Ceremony of Muhammad Khizer & Mishal at Ibrahim Banquets, Lahore.\n\nDate: Friday, 15 January 2027\nTiming: 7:00 PM – 10:00 PM\n\nLocation: https://share.google/FpVvftIPHra6eTKln',
-        location: 'Ibrahim Banquets, Canal Bank Road, Nazir Garden Society, Lahore',
+          'Mr. and Mrs. Tariq Hameed cordially invite you to celebrate the Baraat Ceremony of Muhammad Khizer & Mishal at Nawab Palace Marquee, Lahore.\n\nDate: Friday, 15 January 2027\nTiming: 7:00 PM – 10:00 PM\n\nLocation: https://share.google/FpVvftIPHra6eTKln',
+        location: 'Nawab Palace Marquee, 295 A Canal Road, Nawabpura, Lahore',
         filename: 'khizer-mishal-baraat.ics',
         uid: 'khizer-mishal-baraat-20270115',
         dtstart: '20270115T140000Z',
@@ -2759,7 +2759,7 @@
         title: 'بارات · خضر اور مشال',
         tagline: 'محمد خضر اور مشال کی پُرمسرت تقریبِ بارات',
         timing: 'شام ۷:۰۰ تا ۱۰:۰۰ بجے',
-        venueShort: 'ابراہیم بینکوئٹس، لاہور',
+        venueShort: 'نواب پیلس مارکی، لاہور',
         saveLabel: 'محفوظ کریں',
         itinerary: [
           { time: '۷:۰۰ بجے', title: 'آمدِ بارات', detail: 'محمد خضر اور اہلِ خانہ کا شاہی استقبال' },
