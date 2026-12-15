@@ -1,0 +1,30 @@
+{
+  "name": "shadi-card",
+  "version": "1.0.0",
+  "description": "A phone-first, zero-build royal wedding invitation built with pure HTML, CSS, and Vanilla JavaScript (ready for instant deployment on Vercel or GitHub Pages).",
+  "main": "app.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/powerlunchpk/shadi-card.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/powerlunchpk/shadi-card/issues"
+  },
+  "homepage": "https://github.com/powerlunchpk/shadi-card#readme",
+  "devDependencies": {
+    "@fontsource/amiri": "^5.3.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/jost": "^5.3.1",
+    "@fontsource/manrope": "^5.3.2",
+    "vite": "^8.4.4"
+  }
+}

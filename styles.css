@@ -73,10 +73,11 @@ body{font-family:var(--font-manrope);background:#100608;overflow:hidden}
   .diya-glow{width:34px;height:34px}
   .lantern-glow{width:56px;height:56px}
   .lantern-glow.l1{width:68px;height:68px}
-  .doors-header-block{top:7.2%!important}
-  .doors-brand-top{font-size:.76rem!important;letter-spacing:.14em!important;padding-left:.14em!important}
+  .doors-header-block{top:14.5%!important}
+  .doors-brand-top{font-size:1.08rem!important;line-height:1.18!important;letter-spacing:.12em!important;padding-left:.12em!important;white-space:normal!important;text-align:center!important}
   .doors-brand-sub{font-size:.42rem!important;letter-spacing:.26em!important}
-  .doors-brand-line{max-width:22px!important}
+  .doors-brand-line{max-width:18px!important}
+  .doors-seal-wrap{top:47.5%!important}
   .doors-seal-medallion{width:78px!important;height:78px!important}
   .seal-wave{width:78px!important;height:78px!important}
   .seal-letter{font-size:1.36rem!important}
@@ -271,15 +272,15 @@ body{font-family:var(--font-manrope);background:#100608;overflow:hidden}
 .palace-doors-trigger:focus-visible{outline:2px solid var(--gold-light);outline-offset:-6px}
 .entrance.opening .palace-doors-trigger,.entrance.revealed .palace-doors-trigger{pointer-events:none;cursor:default;display:none}
 .doors-overlay-copy{position:absolute;inset:0;z-index:9;pointer-events:none}
-.doors-header-block{position:absolute;top:calc(5.8% + env(safe-area-inset-top,0px));left:0;width:100%;padding:0 20px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:opacity 1.05s var(--ease-out-quart),transform 1.15s var(--ease-out-quart)}
+.doors-header-block{position:absolute;top:calc(14% + env(safe-area-inset-top,0px));left:0;width:100%;padding:0 20px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity 1.05s var(--ease-out-quart),transform 1.15s var(--ease-out-quart)}
 .entrance.opening .doors-header-block,.entrance.revealed .doors-header-block{opacity:0;transform:translateY(-14px)}
 .doors-brand-row{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
 .doors-brand-line{flex:1;max-width:34px;height:1px;background:linear-gradient(90deg,transparent,rgba(244,218,146,.78))}
 .doors-brand-line.right{background:linear-gradient(90deg,rgba(244,218,146,.78),transparent)}
 .doors-brand-star{color:#f5dfa2;font-size:.5rem;opacity:.88;text-shadow:0 0 8px rgba(245,223,162,.65)}
-.doors-brand-top{font-family:var(--font-display);font-size:clamp(.98rem,4.2vw,1.26rem);font-weight:600;letter-spacing:.14em;padding-left:.14em;color:#fff2cf;text-shadow:0 2px 16px rgba(0,0,0,.96),0 0 18px rgba(244,218,146,.35);white-space:nowrap}
+.doors-brand-top{font-family:var(--font-display);font-size:clamp(1.26rem,5.4vw,1.65rem);font-weight:700;line-height:1.18;letter-spacing:.12em;padding-left:.12em;color:#fff4d6;text-shadow:0 2px 18px rgba(0,0,0,.98),0 0 22px rgba(244,218,146,.42);text-align:center;white-space:normal}
 .doors-brand-sub{font-family:var(--font-manrope);font-size:.48rem;font-weight:600;letter-spacing:.3em;padding-left:.3em;color:#e6cd98;opacity:.82;text-shadow:0 1px 10px rgba(0,0,0,.92);font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
-.doors-seal-wrap{position:absolute;top:37.5%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;transition:opacity 1.05s var(--ease-out-quart),transform 1.25s var(--ease-out-expo)}
+.doors-seal-wrap{position:absolute;top:47.5%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;transition:opacity 1.05s var(--ease-out-quart),transform 1.25s var(--ease-out-expo)}
 .entrance.opening .doors-seal-wrap{opacity:0;transform:translate(-50%,-50%) scale(1.48) rotate(24deg)}
 .entrance.revealed .doors-seal-wrap{opacity:0;pointer-events:none}
 .seal-wave{position:absolute;width:92px;height:92px;border-radius:50%;border:1px solid rgba(244,218,146,.52);box-shadow:0 0 14px rgba(244,218,146,.22);animation:sealRipple 3.2s cubic-bezier(.2,.6,.3,1) infinite;pointer-events:none}

@@ -272,7 +272,7 @@
       venueName: 'Ibrahim Banquets',
       venueShort: 'Ibrahim Banquets, Lahore',
       venueAddr: 'Canal Bank Road, Nazir Garden Society, Lahore',
-      mapUrl: 'https://share.google/IHzKTjmNV3oS9Lluo',
+      mapUrl: 'https://share.google/FpVvftIPHra6eTKln',
       tagline: 'Celebrating the Baraat of Muhammad Khizer & Mishal',
       dressNote: '',
       medallion: ASSETS.medNikah,
@@ -289,7 +289,7 @@
       calendarEvent: {
         summary: 'Muhammad Khizer & Mishal - Baraat Ceremony',
         description:
-          'Mr. and Mrs. Tariq Hameed cordially invite you to celebrate the Baraat Ceremony of Muhammad Khizer & Mishal at Ibrahim Banquets, Lahore.\n\nDate: Friday, 15 January 2027\nTiming: 7:00 PM – 10:00 PM\n\nLocation: https://share.google/IHzKTjmNV3oS9Lluo',
+          'Mr. and Mrs. Tariq Hameed cordially invite you to celebrate the Baraat Ceremony of Muhammad Khizer & Mishal at Ibrahim Banquets, Lahore.\n\nDate: Friday, 15 January 2027\nTiming: 7:00 PM – 10:00 PM\n\nLocation: https://share.google/FpVvftIPHra6eTKln',
         location: 'Ibrahim Banquets, Canal Bank Road, Nazir Garden Society, Lahore',
         filename: 'khizer-mishal-baraat.ics',
         uid: 'khizer-mishal-baraat-20270115',
@@ -2752,7 +2752,53 @@
     let syncVenueToKey = null;
     let stageEl = null;
 
+    const URDU_EVENTS = {
+      mehndi: {
+        pillLabel: '۱۵ جنوری · بارات',
+        eyebrow: 'جمعہ · ۱۵ جنوری ۲۰۲۷',
+        title: 'بارات · خضر اور مشال',
+        tagline: 'محمد خضر اور مشال کی پُرمسرت تقریبِ بارات',
+        timing: 'شام ۷:۰۰ تا ۱۰:۰۰ بجے',
+        venueShort: 'ابراہیم بینکوئٹس، لاہور',
+        saveLabel: 'محفوظ کریں',
+        itinerary: [
+          { time: '۷:۰۰ بجے', title: 'آمدِ بارات', detail: 'محمد خضر اور اہلِ خانہ کا شاہی استقبال' },
+          { time: '۸:۰۰ بجے', title: 'خوش آمدید اور دعائیں', detail: 'پُرخلوص دعائیں اور خوشیوں بھری محفل' },
+          { time: '۹:۰۰ بجے', title: 'عشائیہ اور رخصتی', detail: 'پُرتکلف ضیافت اور پُرمسرت رخصتی' }
+        ]
+      },
+      baraat: {
+        pillLabel: '۱۶ جنوری · بارات',
+        eyebrow: 'ہفتہ · ۱۶ جنوری ۲۰۲۷',
+        title: 'بارات · معظم اور انشراح',
+        tagline: 'محبت، دعاؤں اور لازوال خوشیوں کی شاندار شام',
+        timing: 'شام ۷:۰۰ تا ۱۰:۰۰ بجے',
+        venueShort: 'کیسٹیلو بائے ٹوپاز، لاہور',
+        saveLabel: 'محفوظ کریں',
+        itinerary: [
+          { time: '۷:۰۰ بجے', title: 'آمدِ بارات', detail: 'دولہا اور اہلِ خانہ کا پُرتپاک استقبال' },
+          { time: '۸:۰۰ بجے', title: 'خوش آمدید اور دعائیں', detail: 'پُرخلوص دعائیں اور خوشیوں بھری محفل' },
+          { time: '۹:۰۰ بجے', title: 'عشائیہ اور رخصتی', detail: 'پُرتکلف ضیافت اور پُرمسرت رخصتی' }
+        ]
+      },
+      walima: {
+        pillLabel: '۱۷ جنوری · ولیمہ',
+        eyebrow: 'اتوار · ۱۷ جنوری ۲۰۲۷',
+        title: 'مشترکہ تقریبِ ولیمہ',
+        tagline: 'خضر و مشال اور معظم و انشراح کا مشترکہ ولیمہ',
+        timing: 'شام ۷:۰۰ تا ۱۰:۰۰ بجے',
+        venueShort: 'مزمل گرینڈ مارکی، لاہور',
+        saveLabel: 'محفوظ کریں',
+        itinerary: [
+          { time: '۷:۰۰ بجے', title: 'استقبالِ مہمانان', detail: 'خوش آمدید اور خاندانی ملاقات' },
+          { time: '۸:۰۰ بجے', title: 'جوڑوں کی آمد', detail: 'دونوں نئے جوڑوں کا پُروقار استقبال' },
+          { time: '۹:۰۰ بجے', title: 'عشائیہِ ولیمہ', detail: 'پُرتکلف ضیافت اور دعائیں' }
+        ]
+      }
+    };
+
     const renderEveningCard = (evItem, fromUserClick = false) => {
+      const uEv = isUr ? URDU_EVENTS[evItem.key] : null;
       eveningCardWrap.setAttribute('data-fn-theme', evItem.themeKey || evItem.key);
       dearFamilyEl.setAttribute('data-fn-theme', evItem.themeKey || evItem.key);
       if (storyBandWrap) storyBandWrap.setAttribute('data-band-theme', evItem.key);
@@ -2784,31 +2830,32 @@
           el('span', { className: 'evening-crest-line right', 'aria-hidden': 'true' })
         ])
       );
-      eveningCardInner.appendChild(el('span', { className: 'evening-date-pill', textContent: evItem.eyebrow }));
-      eveningCardInner.appendChild(el('h3', { className: 'evening-royal-name', textContent: evItem.title }));
-      eveningCardInner.appendChild(el('p', { className: 'evening-royal-tagline', textContent: evItem.tagline }));
+      eveningCardInner.appendChild(el('span', { className: 'evening-date-pill', textContent: uEv ? uEv.eyebrow : evItem.eyebrow }));
+      eveningCardInner.appendChild(el('h3', { className: 'evening-royal-name', textContent: uEv ? uEv.title : evItem.title }));
+      eveningCardInner.appendChild(el('p', { className: 'evening-royal-tagline', textContent: uEv ? uEv.tagline : evItem.tagline }));
       eveningCardInner.appendChild(
-        el('div', { className: 'evening-meta-list' }, [
+        el('div', { className: 'evening-meta-list', dir: isUr ? 'rtl' : 'ltr' }, [
           el('div', { className: 'evening-meta-row' }, [
             el('span', { className: 'meta-row-lead' }, [
               clockIconSvg(),
-              el('span', { className: 'evening-meta-lbl', textContent: 'TIMING' })
+              el('span', { className: 'evening-meta-lbl', textContent: isUr ? 'وقت' : 'TIMING' })
             ]),
-            el('span', { className: 'evening-meta-val', textContent: evItem.timing })
+            el('span', { className: 'evening-meta-val', textContent: uEv ? uEv.timing : evItem.timing })
           ]),
           el('div', { className: 'evening-meta-row' }, [
             el('span', { className: 'meta-row-lead' }, [
               pinIconSvg(),
-              el('span', { className: 'evening-meta-lbl', textContent: 'VENUE' })
+              el('span', { className: 'evening-meta-lbl', textContent: isUr ? 'مقام' : 'VENUE' })
             ]),
-            el('span', { className: 'evening-meta-val', textContent: evItem.venueShort })
+            el('span', { className: 'evening-meta-val', textContent: uEv ? uEv.venueShort : evItem.venueShort })
           ])
         ])
       );
+      const stepsList = uEv ? uEv.itinerary : evItem.itinerary;
       eveningCardInner.appendChild(
-        el('div', { className: 'evening-itinerary' }, [
+        el('div', { className: 'evening-itinerary', dir: isUr ? 'rtl' : 'ltr' }, [
           el('div', { className: 'evening-itinerary-rail', 'aria-hidden': 'true' }),
-          ...evItem.itinerary.map((step, sIdx) =>
+          ...stepsList.map((step, sIdx) =>
             el('div', { className: 'evening-step', style: { '--step-i': String(sIdx) } }, [
               el('div', { className: 'evening-step-marker', 'aria-hidden': 'true' }, [
                 el('span', { className: 'evening-step-dot' })
@@ -2854,7 +2901,7 @@
                   svgEl('line', { x1: 3, y1: 10, x2: 21, y2: 10 })
                 ]
               ),
-              el('span', { textContent: `Save ${evItem.label}` })
+              el('span', { textContent: uEv ? uEv.saveLabel : `Save ${evItem.label}` })
             ]
           ),
           el(
@@ -2865,7 +2912,7 @@
               target: '_blank',
               rel: 'noopener noreferrer'
             },
-            [pinIconSvg(), el('span', { textContent: 'Directions' })]
+            [pinIconSvg(), el('span', { textContent: isUr ? 'لوکیشن' : 'Directions' })]
           )
         ])
       );
@@ -2945,7 +2992,7 @@
                 },
                 [
                   el('span', { className: 'tab-theme-dot', 'aria-hidden': 'true' }),
-                  el('span', { textContent: evItem.pillLabel })
+                  el('span', { textContent: isUr && URDU_EVENTS[evItem.key] ? URDU_EVENTS[evItem.key].pillLabel : evItem.pillLabel })
                 ]
               )
             )
@@ -3404,12 +3451,12 @@
         blessBtn.classList.add('blessed');
         blessBtn.textContent =
           blessTaps === 1
-            ? '♥ Blessings Sent with Love ✦'
-            : `♥ ${blessTaps} Warm Blessings Sent ✦`;
+            ? (isUr ? '♥ محبت بھری دعائیں بھیج دی گئیں ✦' : '♥ Blessings Sent with Love ✦')
+            : (isUr ? `♥ ${blessTaps} پُرخلوص دعائیں بھیج دی گئیں ✦` : `♥ ${blessTaps} Warm Blessings Sent ✦`);
         showRoyalToast(
           blessTaps === 1
-            ? 'Thank you for your heartfelt prayers ✦'
-            : 'JazakAllah Khair for your abundant duas ✦'
+            ? (isUr ? 'آپ کی پُرخلوص دعاؤں کا شکریہ ✦' : 'Thank you for your heartfelt prayers ✦')
+            : (isUr ? 'جزاک اللہ خیر، آپ کی دعاؤں کا شکریہ ✦' : 'JazakAllah Khair for your abundant duas ✦')
         );
         const symbols = ['✦', '♥', '✧', '♥', '✦', '✧', '♥'];
         symbols.forEach((sym, idx) => {
@@ -3425,9 +3472,9 @@
           setTimeout(() => spark.remove(), 1450);
         });
       }
-    }, ['♥  Send Warm Blessings ✦']);
+    }, [isUr ? '♥  خضر و مشال اور معظم و انشراح کے لیے دعائیں بھیجیں ✦' : '♥  Send Warm Blessings ✦']);
 
-    const signoffEl = el('section', { className: 'signoff-section' }, [
+    const signoffEl = el('section', { className: `signoff-section${isUr ? ' ur-mode' : ''}` }, [
       el('img', { className: 'signoff-bg', src: ASSETS.duaBg, alt: '', 'aria-hidden': 'true', loading: 'lazy', decoding: 'async' }),
       el('div', { className: 'signoff-content' }, [
         el('div', { className: 'signoff-sanctuary fade-in-up fade-delay-1' }, [
@@ -3437,8 +3484,16 @@
           el('span', { className: 'ec-corner br', 'aria-hidden': 'true' }),
           el('div', { className: 'signoff-blessing-block' }, [
             el('p', { className: 'dua-text signoff-verse-arabic', dir: 'rtl', textContent: so.verseArabic }),
-            el('p', { className: 'signoff-trans', dir: 'ltr', textContent: `“${so.verseTranslation}”` }),
-            el('p', { className: 'signoff-ref', dir: 'ltr', textContent: so.verseRef })
+            el('p', {
+              className: 'signoff-trans',
+              dir: isUr ? 'rtl' : 'ltr',
+              textContent: isUr ? '”اور ہم نے تمہیں جوڑوں کی صورت میں پیدا کیا“' : `“${so.verseTranslation}”`
+            }),
+            el('p', {
+              className: 'signoff-ref',
+              dir: isUr ? 'rtl' : 'ltr',
+              textContent: isUr ? 'القرآن ۷۸:۸ — سورۃ النبا' : so.verseRef
+            })
           ]),
           el('div', { className: 'signoff-sep', 'aria-hidden': 'true' }, [
             el('span', { className: 'signoff-sep-line' }),
@@ -3447,16 +3502,30 @@
           ]),
           el('div', { className: 'signoff-blessing-block' }, [
             el('p', { className: 'dua-text signoff-dua-arabic', dir: 'rtl', textContent: so.duaArabic }),
-            el('p', { className: 'signoff-trans', dir: 'ltr', textContent: `“${so.duaTranslation}”` })
+            el('p', {
+              className: 'signoff-trans',
+              dir: isUr ? 'rtl' : 'ltr',
+              textContent: isUr
+                ? '”اللہ تعالیٰ آپ دونوں کو برکت دے، آپ پر اپنی رحمتیں نازل فرمائے اور آپ کو خیر و بھلائی میں جمع فرمائے۔“'
+                : `“${so.duaTranslation}”`
+            })
           ]),
           el('div', { className: 'bless-wrap' }, [blessBurstHost, blessBtn])
         ]),
-        el('p', { className: 'closing-text fade-in-up fade-delay-2', textContent: so.closing }),
-        el('p', { className: 'brand fade-in-up fade-delay-2', textContent: so.brand }),
+        el('p', {
+          className: 'closing-text fade-in-up fade-delay-2',
+          dir: isUr ? 'rtl' : 'ltr',
+          textContent: isUr ? 'محبت اور پُرخلوص دعاؤں کے ساتھ' : so.closing
+        }),
+        el('p', {
+          className: 'brand fade-in-up fade-delay-2',
+          dir: isUr ? 'rtl' : 'ltr',
+          textContent: isUr ? 'طارق حمید اور فرزانہ طارق کا خاندان' : so.brand
+        }),
         el('button', {
           type: 'button',
           className: 'back-top-btn fade-in-up fade-delay-3',
-          textContent: '↑ Back to Top',
+          textContent: isUr ? '↑ اوپر جائیں' : '↑ Back to Top',
           onClick: () => {
             if (viewportEl) viewportEl.scrollTo({ top: 0, behavior: 'smooth' });
           }
@@ -3587,8 +3656,8 @@
     };
 
     const dockItems = [
-      { id: 'sec-dates', label: 'Dates', icon: 'dates' },
-      { id: 'sec-evenings', label: te.events.length > 1 ? 'Events' : 'Evening', icon: 'events' }
+      { id: 'sec-dates', label: isUr ? 'تاریخیں' : 'Dates', icon: 'dates' },
+      { id: 'sec-evenings', label: isUr ? 'تقریبات' : te.events.length > 1 ? 'Events' : 'Evening', icon: 'events' }
     ];
 
     const dockBtns = dockItems.map((item) =>
