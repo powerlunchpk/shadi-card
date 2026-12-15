@@ -3530,9 +3530,7 @@
         ]),
         calendarCountdownEl,
         storyBandWrap,
-        momentsBandWrap,
-        venueEl,
-        buildCoutureSeam('linear-gradient(180deg, #140509 0%, var(--dark) 100%)'),
+        buildCoutureSeam('linear-gradient(180deg, var(--story-band-bottom) 0%, var(--dark) 100%)'),
         signoffEl
       ]
     );
@@ -3590,9 +3588,7 @@
 
     const dockItems = [
       { id: 'sec-dates', label: 'Dates', icon: 'dates' },
-      { id: 'sec-evenings', label: te.events.length > 1 ? 'Events' : 'Evening', icon: 'events' },
-      { id: 'sec-gallery', label: 'Moments', icon: 'gallery' },
-      { id: 'sec-venue', label: 'Venue', icon: 'venue' }
+      { id: 'sec-evenings', label: te.events.length > 1 ? 'Events' : 'Evening', icon: 'events' }
     ];
 
     const dockBtns = dockItems.map((item) =>
