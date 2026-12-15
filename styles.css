@@ -135,8 +135,12 @@ body{font-family:var(--font-manrope);background:#100608;overflow:hidden}
   .evenings-header{margin-bottom:12px;padding:0 28px}
   .evenings-title{font-size:1.58rem;font-weight:600}
   .evenings-divider{width:136px;margin-top:5px}
-  .evening-tabs{gap:5px;margin-bottom:12px}
-  .evening-tab-pill{font-size:.46rem;padding:5px 10px;letter-spacing:.12em}
+  .evening-tabs-wrap{max-width:274px;margin-bottom:12px}
+  .evening-tabs-hint{font-size:.48rem;margin-bottom:6px}
+  .evening-tabs{gap:4px;padding:4px}
+  .evening-tab-pill{padding:6px 4px}
+  .tab-date-txt{font-size:.44rem}
+  .tab-sub-txt{font-size:.5rem}
   .evening-royal-card{max-width:268px}
   .evening-card-inner{padding:18px 14px 16px}
   .evening-crest-ring{width:54px;height:54px}
@@ -505,14 +509,19 @@ body{font-family:var(--font-manrope);background:#100608;overflow:hidden}
 .evenings-title{font-family:var(--font-display);color:#fffdf9;letter-spacing:.02em;margin:0 auto;font-size:clamp(2.15rem,8.2vw,2.7rem);font-style:italic;font-weight:600;line-height:1.15;text-wrap:balance}
 .evenings-divider{opacity:.9;width:clamp(155px,46vw,200px);margin:7px auto 0;display:block}
 .divider,.evenings-divider{filter:sepia(.38) saturate(.88) brightness(1.04)}
-.evening-tabs{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;max-width:min(340px,100%);margin:0 auto 16px}
+.evening-tabs-wrap{position:relative;z-index:2;width:100%;max-width:min(346px,100%);margin:0 auto 16px;display:flex;flex-direction:column;align-items:center}
+.evening-tabs-hint{font-family:var(--font-manrope);font-size:.54rem;font-weight:600;letter-spacing:.08em;color:rgba(244,218,146,.82);margin:0 0 8px}
+.evening-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;padding:5px;border-radius:16px;background:rgba(14,4,8,.58);border:1px solid rgba(228,206,158,.26);box-shadow:inset 0 1px 4px rgba(0,0,0,.45)}
 .tab-theme-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#e4ce9e;box-shadow:0 0 6px currentColor;transition:background .25s ease,transform .35s var(--ease-spring-phys)}
 [data-fn-theme="mehndi"] .tab-theme-dot{background:#42d99a}
 [data-fn-theme="baraat"] .tab-theme-dot{background:#ef6b7e}
 [data-fn-theme="walima"] .tab-theme-dot{background:#7cbbf5}
-.evening-tab-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-block-size:30px;font-family:var(--font-manrope);font-size:.54rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ead9c2;background:rgba(36,9,15,.55);border:1px solid rgba(228,206,158,.28);border-radius:999px;padding:6px 13px;cursor:pointer;transition:background .24s ease,border-color .24s ease,color .24s ease,transform .42s var(--ease-spring-phys);font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
+.evening-tab-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-block-size:42px;font-family:var(--font-manrope);color:#ead9c2;background:rgba(36,9,15,.45);border:1px solid rgba(228,206,158,.2);border-radius:12px;padding:7px 4px;cursor:pointer;text-align:center;transition:background .24s ease,border-color .24s ease,color .24s ease,transform .42s var(--ease-spring-phys);font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
+.tab-top-row{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.tab-date-txt{font-size:.5rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.tab-sub-txt{font-size:.56rem;font-weight:600;line-height:1.15;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .evening-tab-pill:hover{background:rgba(76,18,29,.82);border-color:rgba(244,218,146,.72);transform:translateY(-1px)}
-.evening-tab-pill:active{transform:scale(.95)}
+.evening-tab-pill:active{transform:scale(.96)}
 .evening-tab-pill.active{color:#1a0a0d;background:linear-gradient(135deg,#fff6d8 0%,var(--theme-accent) 55%,var(--theme-accent-strong) 100%);border-color:#fff2c6;box-shadow:0 4px 16px rgba(232,188,96,.42)}
 .evening-tab-pill.active .tab-theme-dot{background:#1a0a0d;transform:scale(1.15)}
 .evening-royal-card{position:relative;z-index:2;width:100%;max-width:min(340px,100%);margin:0 auto;padding:4px;border-radius:18px;background:linear-gradient(145deg,rgba(246,224,164,.82) 0%,rgba(184,146,90,.35) 45%,rgba(232,202,128,.78) 100%);box-shadow:0 18px 40px rgba(10,3,6,.6),0 0 32px var(--theme-glow);transition:transform .28s var(--ease-out-quart),box-shadow .55s ease;will-change:transform}

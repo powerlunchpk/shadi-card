@@ -472,14 +472,14 @@
 
     const isWalimaOnly = isSingle && first.key === 'walima';
     const dearP1 = isWalimaOnly
-      ? 'With gratitude and joy, we warmly invite you and your family to join us in celebrating the Walima reception of'
+      ? 'With gratitude to Almighty Allah and immense joy, we warmly invite you and your family to join us in celebrating the Walima reception of'
       : isSingle
-      ? `Mr. and Mrs. Tariq Hameed cordially invite you to witness and celebrate the ${first.title} of their beloved son`
+      ? `With the blessings of Almighty Allah, Mr. & Mrs. Tariq Hameed warmly invite you and your family to share in the joy of the ${first.title} of`
       : isAll
-      ? 'Mr. and Mrs. Tariq Hameed cordially invite you to witness and celebrate the Baraat & Combined Walima celebrations of their beloved sons'
-      : `Mr. and Mrs. Tariq Hameed cordially invite you to witness and celebrate the ${joinNames(labelList)} ceremonies of their beloved sons`;
+      ? 'With the blessings of Almighty Allah, Tariq Hameed & Farzana Tariq warmly invite you and your family to celebrate the weddings of their beloved sons'
+      : `With the blessings of Almighty Allah, Tariq Hameed & Farzana Tariq warmly invite you and your family to celebrate the ${joinNames(labelList)} ceremonies of`;
 
-    const dearP2 = 'Your presence and heartfelt prayers will grace these cherished evenings with lasting joy and blessings.';
+    const dearP2 = 'Your presence, love, and heartfelt prayers are the greatest blessing we could ask for as our families begin this new chapter together.';
 
     const hintLabel = isSingle ? first.title : isAll ? 'Wedding Celebrations' : `${labelList[0]} & ${labelList[1]}`;
     const primaryTheme = isSingle ? (first.themeKey || first.key) : 'royal';
@@ -2667,10 +2667,10 @@
       ? 'عزیز اہلِ خانہ اور دوست احباب'
       : df.title;
     const dearBodyP1 = isUr
-      ? 'جناب و بیگم طارق حمید اپنے عزیز فرزندوں کی شادی کی پُرمسرت تقریبات میں آپ کی اور آپ کے اہلِ خانہ کی شرکت کے لیے دل کی گہرائیوں سے مدعو کرتے ہیں'
+      ? 'اللہ تعالیٰ کے فضل و کرم سے طارق حمید اور فرزانہ طارق آپ کو اور آپ کے اہلِ خانہ کو اپنے عزیز فرزندوں کی شادی کی پُرمسرت تقریبات میں شرکت کی پُرخلوص دعوت دیتے ہیں'
       : df.p1;
     const dearBodyP2 = isUr
-      ? 'آپ کی تشریف آوری اور پُرخلوص دعائیں ان یادگار شاموں کو مزید حسین اور بابرکت بنا دیں گی۔'
+      ? 'اس نئے سفر کے آغاز پر آپ کی تشریف آوری، محبت اور پُرخلوص دعائیں ہمارے لیے سب سے قیمتی تحفہ ہیں۔'
       : df.p2;
     const dearFamilyEl = el('section', { className: 'dear-family-section' }, [
       el('div', { className: 'hanging-ornaments', 'aria-hidden': 'true' }, [
@@ -2966,37 +2966,61 @@
 
     renderEveningCard(te.events[state.eveningTab]);
 
+    const formatLaymanTab = (evItem) => {
+      if (isUr) {
+        if (evItem.key === 'mehndi') return { top: '۱۵ جنوری', sub: 'خضر کی بارات' };
+        if (evItem.key === 'baraat') return { top: '۱۶ جنوری', sub: 'معظم کی بارات' };
+        return { top: '۱۷ جنوری', sub: 'ولیمہ' };
+      }
+      if (evItem.key === 'mehndi') return { top: '15 JAN', sub: "Khizer's Baraat" };
+      if (evItem.key === 'baraat') return { top: '16 JAN', sub: "Moazzam's Baraat" };
+      return { top: '17 JAN', sub: 'Walima' };
+    };
+
     const eveningTabsNode =
       te.events.length > 1
-        ? el(
-            'div',
-            { className: 'evening-tabs fade-in-up fade-delay-1', role: 'tablist', 'aria-label': 'Invited ceremonies' },
-            te.events.map((evItem, idx) =>
-              el(
-                'button',
-                {
-                  type: 'button',
-                  role: 'tab',
-                  'data-fn-theme': evItem.key,
-                  'aria-selected': String(idx === state.eveningTab),
-                  className: `evening-tab-pill${idx === state.eveningTab ? ' active' : ''}`,
-                  onClick: () => {
-                    if (state.eveningTab === idx) return;
-                    state.eveningTab = idx;
-                    Array.from(eveningTabsNode.children).forEach((btn, bi) => {
-                      btn.classList.toggle('active', bi === idx);
-                      btn.setAttribute('aria-selected', String(bi === idx));
-                    });
-                    renderEveningCard(te.events[idx], true);
-                  }
-                },
-                [
-                  el('span', { className: 'tab-theme-dot', 'aria-hidden': 'true' }),
-                  el('span', { textContent: isUr && URDU_EVENTS[evItem.key] ? URDU_EVENTS[evItem.key].pillLabel : evItem.pillLabel })
-                ]
-              )
+        ? el('div', { className: 'evening-tabs-wrap fade-in-up fade-delay-1' }, [
+            el('p', {
+              className: 'evening-tabs-hint',
+              textContent: isUr ? 'تفصیلات دیکھنے کے لیے تقریب منتخب کریں' : 'Tap an event below to view details'
+            }),
+            el(
+              'div',
+              { className: 'evening-tabs', role: 'tablist', 'aria-label': 'Invited ceremonies' },
+              te.events.map((evItem, idx) => {
+                const lbl = formatLaymanTab(evItem);
+                return el(
+                  'button',
+                  {
+                    type: 'button',
+                    role: 'tab',
+                    'data-fn-theme': evItem.key,
+                    'aria-selected': String(idx === state.eveningTab),
+                    className: `evening-tab-pill${idx === state.eveningTab ? ' active' : ''}`,
+                    onClick: () => {
+                      if (state.eveningTab === idx) return;
+                      state.eveningTab = idx;
+                      const tabsRow = eveningTabsNode.querySelector('.evening-tabs');
+                      if (tabsRow) {
+                        Array.from(tabsRow.children).forEach((btn, bi) => {
+                          btn.classList.toggle('active', bi === idx);
+                          btn.setAttribute('aria-selected', String(bi === idx));
+                        });
+                      }
+                      renderEveningCard(te.events[idx], true);
+                    }
+                  },
+                  [
+                    el('span', { className: 'tab-top-row' }, [
+                      el('span', { className: 'tab-theme-dot', 'aria-hidden': 'true' }),
+                      el('span', { className: 'tab-date-txt', textContent: lbl.top })
+                    ]),
+                    el('span', { className: 'tab-sub-txt', textContent: lbl.sub })
+                  ]
+                );
+              })
             )
-          )
+          ])
         : null;
 
     const eveningsEl = el('section', { className: 'three-evenings-section', id: 'sec-evenings' }, [
