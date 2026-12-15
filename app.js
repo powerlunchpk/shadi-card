@@ -492,7 +492,7 @@
       ? 'KHIZER & MISHAL'
       : isMoazzamOnly
       ? 'MOAZZAM & INSHRAH'
-      : 'TARIQ HAMEED FAMILY';
+      : 'TARIQ HAMEED & FARZANA TARIQ';
     const coupleHighlightText = isKhizerOnly
       ? 'Muhammad Khizer & Mishal'
       : isMoazzamOnly

@@ -74,7 +74,7 @@ body{font-family:var(--font-manrope);background:#100608;overflow:hidden}
   .lantern-glow{width:56px;height:56px}
   .lantern-glow.l1{width:68px;height:68px}
   .doors-header-block{top:7.2%!important}
-  .doors-brand-top{font-size:.5rem!important;letter-spacing:.34em!important}
+  .doors-brand-top{font-size:.44rem!important;letter-spacing:.22em!important;padding-left:.22em!important}
   .doors-brand-sub{font-size:.42rem!important;letter-spacing:.26em!important}
   .doors-brand-line{max-width:22px!important}
   .doors-seal-medallion{width:78px!important;height:78px!important}
@@ -277,7 +277,7 @@ body{font-family:var(--font-manrope);background:#100608;overflow:hidden}
 .doors-brand-line{flex:1;max-width:34px;height:1px;background:linear-gradient(90deg,transparent,rgba(244,218,146,.78))}
 .doors-brand-line.right{background:linear-gradient(90deg,rgba(244,218,146,.78),transparent)}
 .doors-brand-star{color:#f5dfa2;font-size:.5rem;opacity:.88;text-shadow:0 0 8px rgba(245,223,162,.65)}
-.doors-brand-top{font-family:var(--font-body);font-size:.64rem;font-weight:500;letter-spacing:.42em;padding-left:.42em;color:#f8e6bd;text-shadow:0 2px 14px rgba(0,0,0,.95);white-space:nowrap}
+.doors-brand-top{font-family:var(--font-body);font-size:.56rem;font-weight:500;letter-spacing:.26em;padding-left:.26em;color:#f8e6bd;text-shadow:0 2px 14px rgba(0,0,0,.95);white-space:nowrap}
 .doors-brand-sub{font-family:var(--font-manrope);font-size:.48rem;font-weight:600;letter-spacing:.3em;padding-left:.3em;color:#e6cd98;opacity:.82;text-shadow:0 1px 10px rgba(0,0,0,.92);font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
 .doors-seal-wrap{position:absolute;top:37.5%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;transition:opacity 1.05s var(--ease-out-quart),transform 1.25s var(--ease-out-expo)}
 .entrance.opening .doors-seal-wrap{opacity:0;transform:translate(-50%,-50%) scale(1.48) rotate(24deg)}
@@ -717,7 +717,7 @@ body{font-family:var(--font-manrope);background:#100608;overflow:hidden}
   .entrance .hero{padding:6% 14px 18%}
   .entrance .hero-royal-name{font-size:2.45rem}
   .hero-details-plaque{padding:9px 12px}
-  .doors-brand-top{font-size:.54rem;letter-spacing:.34em}
+  .doors-brand-top{font-size:.48rem;letter-spacing:.2em}
   .doors-brand-sub{font-size:.42rem;letter-spacing:.22em}
   .doors-prompt-cta{font-size:.52rem;letter-spacing:.2em;padding:9px 16px}
   .evening-meta-val{font-size:.66rem}
